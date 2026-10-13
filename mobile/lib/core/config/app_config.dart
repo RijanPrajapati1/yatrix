@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-/// Build-time settings, passed with `--dart-define`:
+/// Build-time settings. `flutter run` (debug) talks to a local server and
+/// `flutter build` (release) to the deployed one. Point either somewhere else
+/// with `--dart-define`:
 ///
 /// ```bash
 /// flutter run --dart-define=API_BASE_URL=http://192.168.1.72:4000/api/v1
@@ -10,13 +12,18 @@ class AppConfig {
 
   static const String _baseUrlOverride = String.fromEnvironment('API_BASE_URL');
 
+  /// The deployed API, used by release builds.
+  static const String _productionBaseUrl = 'https://yatrix-api.onrender.com/api/v1';
+
   /// Root of the REST API, ending in `/api/v1`.
   ///
-  /// Without an override it points at a server on this computer. The Android
-  /// emulator reaches the host machine at 10.0.2.2, everything else at
-  /// localhost. A real phone needs the computer's LAN address instead.
+  /// Release builds use the deployed API. Debug and profile builds point at a
+  /// server on this computer: the Android emulator reaches the host machine at
+  /// 10.0.2.2, everything else at localhost. A real phone needs the
+  /// computer's LAN address instead. `API_BASE_URL` overrides both.
   static String get apiBaseUrl {
     if (_baseUrlOverride.isNotEmpty) return _baseUrlOverride;
+    if (kReleaseMode) return _productionBaseUrl;
     final isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     return isAndroid ? 'http://10.0.2.2:4000/api/v1' : 'http://localhost:4000/api/v1';
   }
