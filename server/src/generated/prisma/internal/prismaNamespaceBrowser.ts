@@ -79,7 +79,10 @@ export const ModelName = {
   PlaceSave: 'PlaceSave',
   Feedback: 'Feedback',
   Activity: 'Activity',
-  ActivityPoint: 'ActivityPoint'
+  ActivityPoint: 'ActivityPoint',
+  Journey: 'Journey',
+  JourneyPoint: 'JourneyPoint',
+  JourneyStop: 'JourneyStop'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -518,6 +521,56 @@ export const ActivityPointScalarFieldEnum = {
 } as const
 
 export type ActivityPointScalarFieldEnum = (typeof ActivityPointScalarFieldEnum)[keyof typeof ActivityPointScalarFieldEnum]
+
+
+export const JourneyScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  description: 'description',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  visibility: 'visibility',
+  distanceKm: 'distanceKm',
+  pointCount: 'pointCount',
+  stopCount: 'stopCount',
+  coverUrl: 'coverUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JourneyScalarFieldEnum = (typeof JourneyScalarFieldEnum)[keyof typeof JourneyScalarFieldEnum]
+
+
+export const JourneyPointScalarFieldEnum = {
+  journeyId: 'journeyId',
+  seq: 'seq',
+  lat: 'lat',
+  lng: 'lng',
+  altitude: 'altitude',
+  accuracy: 'accuracy',
+  recordedAt: 'recordedAt'
+} as const
+
+export type JourneyPointScalarFieldEnum = (typeof JourneyPointScalarFieldEnum)[keyof typeof JourneyPointScalarFieldEnum]
+
+
+export const JourneyStopScalarFieldEnum = {
+  id: 'id',
+  journeyId: 'journeyId',
+  kind: 'kind',
+  title: 'title',
+  text: 'text',
+  photoUrl: 'photoUrl',
+  placeName: 'placeName',
+  lat: 'lat',
+  lng: 'lng',
+  recordedAt: 'recordedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JourneyStopScalarFieldEnum = (typeof JourneyStopScalarFieldEnum)[keyof typeof JourneyStopScalarFieldEnum]
 
 
 export const SortOrder = {

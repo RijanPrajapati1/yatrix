@@ -29,6 +29,8 @@ class FakeSource implements LocationSource {
     return fixes.stream;
   }
   @override
+  Stream<TrackPoint> journeyPositions() => fixes.stream;
+  @override
   Stream<bool> serviceEnabledChanges() => service.stream;
   @override
   Future<void> openLocationSettings() async {}

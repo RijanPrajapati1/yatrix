@@ -9,6 +9,7 @@ import { BannerRepository } from '../repositories/banner.repository.js';
 import { ConversationRepository } from '../repositories/conversation.repository.js';
 import { FeedbackRepository } from '../repositories/feedback.repository.js';
 import { GroupRepository } from '../repositories/group.repository.js';
+import { JourneyRepository } from '../repositories/journey.repository.js';
 import { NotificationRepository } from '../repositories/notification.repository.js';
 import { PlaceRepository } from '../repositories/place.repository.js';
 import { PostRepository } from '../repositories/post.repository.js';
@@ -24,6 +25,7 @@ import { ConversationService } from './conversation.service.js';
 import { FeedbackService } from './feedback.service.js';
 import { GroupService } from './group.service.js';
 import { HomeService } from './home.service.js';
+import { JourneyService } from './journey.service.js';
 import { NotificationService, type PushSender } from './notification.service.js';
 import { PlaceService } from './place.service.js';
 import { PostService } from './post.service.js';
@@ -65,6 +67,7 @@ export function createServices(deps: ServiceDependencies) {
     place: new PlaceRepository(prisma),
     feedback: new FeedbackRepository(prisma),
     activity: new ActivityRepository(prisma),
+    journey: new JourneyRepository(prisma),
   };
 
   const passwords = new PasswordHasher(config.auth.hash);
@@ -91,6 +94,7 @@ export function createServices(deps: ServiceDependencies) {
   );
   const feedback = new FeedbackService(uow, repositories.feedback);
   const activity = new ActivityService(uow, repositories.activity);
+  const journey = new JourneyService(uow, repositories.journey);
   const admin = new AdminService(uow, repositories.admin, user, repositories.banner, {
     auth: repositories.auth,
     passwords,
@@ -127,6 +131,7 @@ export function createServices(deps: ServiceDependencies) {
     group,
     feedback,
     activity,
+    journey,
     home,
     admin,
     upload,

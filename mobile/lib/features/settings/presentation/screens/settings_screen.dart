@@ -160,6 +160,13 @@ class SettingsScreen extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(RouteNames.pulse),
             ),
+            ListTile(
+              leading: const Icon(Icons.explore_outlined),
+              title: const Text('Journeys'),
+              subtitle: const Text('Map your trips with photos and places'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(RouteNames.journeys),
+            ),
             const Divider(height: 1),
             const _SectionLabel('Support'),
             ListTile(

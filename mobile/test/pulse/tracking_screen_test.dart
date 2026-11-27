@@ -20,6 +20,8 @@ class _Source implements LocationSource {
   @override
   Stream<TrackPoint> positions(ActivityType type) => fixes.stream;
   @override
+  Stream<TrackPoint> journeyPositions() => fixes.stream;
+  @override
   Stream<bool> serviceEnabledChanges() => const Stream.empty();
   @override
   Future<void> openLocationSettings() async {}

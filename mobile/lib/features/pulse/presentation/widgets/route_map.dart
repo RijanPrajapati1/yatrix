@@ -5,6 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/track_point.dart';
 
+/// A labelled marker drawn on top of the route (a journey stop, for example).
+class MapPin {
+  final LatLng point;
+  final IconData icon;
+  final Color color;
+  final VoidCallback? onTap;
+
+  const MapPin({required this.point, required this.icon, required this.color, this.onTap});
+}
+
 /// Draws a recorded route. Purely a display: it never collects GPS or
 /// calculates anything, and it works with no connection (tiles simply stay
 /// blank while the route line still draws).
@@ -23,11 +33,15 @@ class RouteMap extends StatefulWidget {
   /// the whole route once (summary / detail).
   final bool follow;
 
+  /// Extra markers, e.g. stops along a journey.
+  final List<MapPin> pins;
+
   const RouteMap({
     super.key,
     required this.route,
     this.current,
     this.follow = false,
+    this.pins = const [],
     this.fallbackCenter = const LatLng(27.7154, 85.3123),
   });
 
@@ -56,10 +70,13 @@ class _RouteMapState extends State<RouteMap> {
     if (widget.follow) {
       final current = widget.current;
       if (current != null) _controller.move(_ll(current), 17);
-    } else if (widget.route.length > 1) {
-      _controller.fitCamera(
-        CameraFit.coordinates(coordinates: widget.route.map(_ll).toList(), padding: const EdgeInsets.all(36)),
-      );
+    } else {
+      final all = [...widget.route.map(_ll), ...widget.pins.map((p) => p.point)];
+      if (all.length > 1) {
+        _controller.fitCamera(CameraFit.coordinates(coordinates: all, padding: const EdgeInsets.all(36)));
+      } else if (all.length == 1) {
+        _controller.move(all.first, 14);
+      }
     }
   }
 
@@ -100,6 +117,24 @@ class _RouteMapState extends State<RouteMap> {
               ),
             MarkerLayer(
               markers: [
+                for (final pin in widget.pins)
+                  Marker(
+                    point: pin.point,
+                    width: 34,
+                    height: 34,
+                    child: GestureDetector(
+                      onTap: pin.onTap,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: pin.color,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                          boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black26)],
+                        ),
+                        child: Icon(pin.icon, size: 18, color: Colors.white),
+                      ),
+                    ),
+                  ),
                 if (route.isNotEmpty)
                   Marker(
                     point: _ll(route.first),

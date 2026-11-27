@@ -633,6 +633,40 @@ export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedFloatNullableFilter<$PrismaModel>
 }
 
+export type EnumJourneyVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.JourneyVisibility | Prisma.EnumJourneyVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.JourneyVisibility[] | Prisma.ListEnumJourneyVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.JourneyVisibility[] | Prisma.ListEnumJourneyVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumJourneyVisibilityFilter<$PrismaModel> | $Enums.JourneyVisibility
+}
+
+export type EnumJourneyVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.JourneyVisibility | Prisma.EnumJourneyVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.JourneyVisibility[] | Prisma.ListEnumJourneyVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.JourneyVisibility[] | Prisma.ListEnumJourneyVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumJourneyVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.JourneyVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumJourneyVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumJourneyVisibilityFilter<$PrismaModel>
+}
+
+export type EnumJourneyStopKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.JourneyStopKind | Prisma.EnumJourneyStopKindFieldRefInput<$PrismaModel>
+  in?: $Enums.JourneyStopKind[] | Prisma.ListEnumJourneyStopKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.JourneyStopKind[] | Prisma.ListEnumJourneyStopKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumJourneyStopKindFilter<$PrismaModel> | $Enums.JourneyStopKind
+}
+
+export type EnumJourneyStopKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.JourneyStopKind | Prisma.EnumJourneyStopKindFieldRefInput<$PrismaModel>
+  in?: $Enums.JourneyStopKind[] | Prisma.ListEnumJourneyStopKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.JourneyStopKind[] | Prisma.ListEnumJourneyStopKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumJourneyStopKindWithAggregatesFilter<$PrismaModel> | $Enums.JourneyStopKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumJourneyStopKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumJourneyStopKindFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1210,6 +1244,40 @@ export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatNullableFilter<$PrismaModel>
   _min?: Prisma.NestedFloatNullableFilter<$PrismaModel>
   _max?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumJourneyVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.JourneyVisibility | Prisma.EnumJourneyVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.JourneyVisibility[] | Prisma.ListEnumJourneyVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.JourneyVisibility[] | Prisma.ListEnumJourneyVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumJourneyVisibilityFilter<$PrismaModel> | $Enums.JourneyVisibility
+}
+
+export type NestedEnumJourneyVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.JourneyVisibility | Prisma.EnumJourneyVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.JourneyVisibility[] | Prisma.ListEnumJourneyVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.JourneyVisibility[] | Prisma.ListEnumJourneyVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumJourneyVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.JourneyVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumJourneyVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumJourneyVisibilityFilter<$PrismaModel>
+}
+
+export type NestedEnumJourneyStopKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.JourneyStopKind | Prisma.EnumJourneyStopKindFieldRefInput<$PrismaModel>
+  in?: $Enums.JourneyStopKind[] | Prisma.ListEnumJourneyStopKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.JourneyStopKind[] | Prisma.ListEnumJourneyStopKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumJourneyStopKindFilter<$PrismaModel> | $Enums.JourneyStopKind
+}
+
+export type NestedEnumJourneyStopKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.JourneyStopKind | Prisma.EnumJourneyStopKindFieldRefInput<$PrismaModel>
+  in?: $Enums.JourneyStopKind[] | Prisma.ListEnumJourneyStopKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.JourneyStopKind[] | Prisma.ListEnumJourneyStopKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumJourneyStopKindWithAggregatesFilter<$PrismaModel> | $Enums.JourneyStopKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumJourneyStopKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumJourneyStopKindFilter<$PrismaModel>
 }
 
 

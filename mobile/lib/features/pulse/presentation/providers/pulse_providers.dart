@@ -10,12 +10,14 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart' show databaseFactoryFfi, sq
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
+import '../../../../core/storage/app_database_schema.dart';
 import '../../data/activity_local_datasource.dart';
 import '../../data/activity_remote_datasource.dart';
 import '../../data/activity_repository.dart';
 import '../../domain/activity_record.dart';
 import '../../services/activity_recorder.dart';
 import '../../services/activity_sync_service.dart';
+import '../../../journeys/presentation/providers/journey_providers.dart';
 
 /// The on-device activity database, opened once on first use.
 final activityDatabaseProvider = FutureProvider<Database>((ref) async {
@@ -37,9 +39,10 @@ final activityDatabaseProvider = FutureProvider<Database>((ref) async {
   final db = await factory.openDatabase(
     path,
     options: OpenDatabaseOptions(
-      version: ActivityLocalDataSource.version,
-      onConfigure: ActivityLocalDataSource.onConfigure,
-      onCreate: ActivityLocalDataSource.onCreate,
+      version: AppDatabaseSchema.version,
+      onConfigure: AppDatabaseSchema.onConfigure,
+      onCreate: AppDatabaseSchema.onCreate,
+      onUpgrade: AppDatabaseSchema.onUpgrade,
     ),
   );
   ref.onDispose(db.close);
@@ -112,6 +115,18 @@ class SyncController extends StateNotifier<SyncState> {
     try {
       final service = await _ref.read(activitySyncServiceProvider.future);
       result = await service.syncAll();
+      // Journeys ride along: one trigger (app start, reconnect, "Sync now")
+      // uploads both. A journey failure must not hide the activity result.
+      try {
+        final journeys = await _ref.read(journeySyncServiceProvider.future);
+        final journeyResult = await journeys.syncAll();
+        result = SyncResult(
+          synced: result.synced + journeyResult.synced,
+          failed: result.failed + journeyResult.failed,
+          offline: result.offline || journeyResult.offline,
+        );
+        _ref.invalidate(journeyListProvider);
+      } catch (_) {}
     } on NetworkException {
       result = const SyncResult(offline: true);
     } catch (_) {
