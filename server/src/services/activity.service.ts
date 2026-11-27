@@ -33,6 +33,7 @@ export function toActivity(row: ActivityRecord) {
 }
 
 export interface ActivityInput {
+  id: string;
   type: ActivityType;
   startTime: string;
   endTime?: string | null;
@@ -46,7 +47,7 @@ export interface ActivityInput {
   elevationGainM: number;
 }
 
-export type ActivityPatch = Partial<ActivityInput>;
+export type ActivityPatch = Partial<Omit<ActivityInput, 'id'>>;
 
 export interface PointInput {
   seq: number;

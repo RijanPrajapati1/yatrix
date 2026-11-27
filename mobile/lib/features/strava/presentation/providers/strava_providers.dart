@@ -1,0 +1,114 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+import '../../../../core/errors/app_exception.dart';
+import '../../../authentication/presentation/providers/auth_providers.dart';
+import '../../data/activity_local_datasource.dart';
+import '../../data/activity_remote_datasource.dart';
+import '../../data/activity_repository.dart';
+import '../../domain/activity_record.dart';
+import '../../services/activity_recorder.dart';
+import '../../services/activity_sync_service.dart';
+
+/// The on-device activity database, opened once on first use.
+final activityDatabaseProvider = FutureProvider<Database>((ref) async {
+  final path = p.join(await getDatabasesPath(), 'yatrix_activities.db');
+  final db = await openDatabase(
+    path,
+    version: ActivityLocalDataSource.version,
+    onConfigure: ActivityLocalDataSource.onConfigure,
+    onCreate: ActivityLocalDataSource.onCreate,
+  );
+  ref.onDispose(db.close);
+  return db;
+});
+
+final activityRemoteDataSourceProvider = Provider<ActivityRemoteDataSource>((ref) {
+  return ActivityRemoteDataSource(ref.watch(sessionApiClientProvider));
+});
+
+/// Scoped to the signed-in user: switching accounts yields a repository that
+/// only sees that account's activities.
+final activityRepositoryProvider = FutureProvider<ActivityRepository>((ref) async {
+  final db = await ref.watch(activityDatabaseProvider.future);
+  final userId = ref.watch(currentUserIdProvider);
+  return ActivityRepository(ActivityLocalDataSource(db, userId), ref.watch(activityRemoteDataSourceProvider));
+});
+
+final activityRecorderProvider = Provider<ActivityRecorder>((ref) {
+  return ActivityRecorder(() => ref.read(activityRepositoryProvider.future));
+});
+
+final activitySyncServiceProvider = FutureProvider<ActivitySyncService>((ref) async {
+  final db = await ref.watch(activityDatabaseProvider.future);
+  final userId = ref.watch(currentUserIdProvider);
+  return ActivitySyncService(ActivityLocalDataSource(db, userId), ref.watch(activityRemoteDataSourceProvider));
+});
+
+/// Saved activities on this phone, newest first. Invalidate after any change.
+final activityHistoryProvider = FutureProvider.autoDispose<List<ActivityRecord>>((ref) async {
+  final repo = await ref.watch(activityRepositoryProvider.future);
+  return repo.history();
+});
+
+/// A recording that was interrupted (app killed, phone restarted) or a
+/// finished one the rider never saved.
+final unfinishedActivityProvider = FutureProvider.autoDispose<ActivityRecord?>((ref) async {
+  final repo = await ref.watch(activityRepositoryProvider.future);
+  return repo.unfinished();
+});
+
+final activityDetailProvider = FutureProvider.autoDispose.family<ActivityRecord?, String>((ref, id) async {
+  final repo = await ref.watch(activityRepositoryProvider.future);
+  return repo.get(id);
+});
+
+/// Latest sync outcome, for a small status line in the UI.
+class SyncState {
+  final bool running;
+  final SyncResult? last;
+  const SyncState({this.running = false, this.last});
+}
+
+/// Runs sync passes. Triggered on app start, when connectivity returns, after
+/// saving, and manually. Overlapping triggers share one pass.
+class SyncController extends StateNotifier<SyncState> {
+  final Ref _ref;
+  StreamSubscription<List<ConnectivityResult>>? _connectivity;
+
+  SyncController(this._ref) : super(const SyncState()) {
+    _connectivity = Connectivity().onConnectivityChanged.listen((results) {
+      if (results.any((r) => r != ConnectivityResult.none)) unawaited(sync());
+    });
+    unawaited(sync());
+  }
+
+  Future<SyncResult> sync() async {
+    state = SyncState(running: true, last: state.last);
+    SyncResult result;
+    try {
+      final service = await _ref.read(activitySyncServiceProvider.future);
+      result = await service.syncAll();
+    } on NetworkException {
+      result = const SyncResult(offline: true);
+    } catch (_) {
+      result = const SyncResult(failed: 1);
+    }
+    if (!mounted) return result;
+    state = SyncState(last: result);
+    _ref.invalidate(activityHistoryProvider);
+    return result;
+  }
+
+  @override
+  void dispose() {
+    _connectivity?.cancel();
+    super.dispose();
+  }
+}
+
+final syncControllerProvider = StateNotifierProvider<SyncController, SyncState>((ref) => SyncController(ref));

@@ -1,4 +1,4 @@
-import { Type } from 'typebox';
+import { Type, type Static, type TSchema } from 'typebox';
 import { ACTIVITY_TYPES } from '../constants/enums.js';
 import { paginationQuery } from '../utils/pagination.js';
 import {
@@ -33,23 +33,32 @@ export const ACTIVITY_LIMITS = {
 
 const L = ACTIVITY_LIMITS;
 
-const statFields = {
+/**
+ * A nullable request field. The API's Ajv coerces types, which would turn
+ * `null` into 0 or '' for `Nullable(...)`; the `nullable` keyword keeps null as null.
+ */
+function NullableInput<T extends TSchema>(schema: T) {
+  return Type.Unsafe<Static<T> | null>({ ...schema, nullable: true });
+}
+
+const steps = Type.Integer({ minimum: 0, maximum: L.maxSteps, description: 'null = no step sensor.' });
+const avgPace = Type.Number({ minimum: 0, maximum: L.maxPaceMinKm, description: 'Minutes per km.' });
+
+/** Fields the app sends and the API returns, apart from the nullable ones. */
+const requiredStats = {
   durationSec: Type.Integer({ minimum: 0, maximum: L.maxDurationSec, description: 'Moving time, seconds.' }),
   distanceKm: Type.Number({ minimum: 0, maximum: L.maxDistanceKm }),
   avgSpeedKmh: Type.Number({ minimum: 0, maximum: L.maxAvgSpeedKmh }),
   maxSpeedKmh: Type.Number({ minimum: 0, maximum: L.maxSpeedKmh }),
-  avgPaceMinKm: Nullable(
-    Type.Number({ minimum: 0, maximum: L.maxPaceMinKm, description: 'Minutes per km; null if unknown.' }),
-  ),
-  steps: Nullable(
-    Type.Integer({
-      minimum: 0,
-      maximum: L.maxSteps,
-      description: 'null = the device has no step sensor.',
-    }),
-  ),
   calories: Type.Number({ minimum: 0, maximum: L.maxCalories, description: 'Estimate, kcal.' }),
   elevationGainM: Type.Number({ minimum: 0, maximum: L.maxElevationGainM }),
+};
+
+/** Request-side stat fields, in the order the API documents them. */
+const statFields = {
+  ...requiredStats,
+  avgPaceMinKm: NullableInput(avgPace),
+  steps: NullableInput(steps),
 };
 
 export const Activity = Type.Object({
@@ -57,7 +66,9 @@ export const Activity = Type.Object({
   type: ActivityTypeSchema,
   startTime: Timestamp,
   endTime: Nullable(Timestamp),
-  ...statFields,
+  ...requiredStats,
+  avgPaceMinKm: Nullable(avgPace),
+  steps: Nullable(steps),
   pointCount: Type.Integer({ description: 'GPS points stored on the server.' }),
   createdAt: Timestamp,
   updatedAt: Timestamp,
@@ -71,7 +82,7 @@ export const UpsertActivityBody = Type.Object(
     }),
     type: ActivityTypeSchema,
     startTime: DateTimeInput,
-    endTime: Type.Optional(Nullable(DateTimeInput)),
+    endTime: Type.Optional(NullableInput(DateTimeInput)),
     ...statFields,
     avgPaceMinKm: Type.Optional(statFields.avgPaceMinKm),
     steps: Type.Optional(statFields.steps),
@@ -83,7 +94,7 @@ export const UpdateActivityBody = Type.Partial(
   Type.Object({
     type: ActivityTypeSchema,
     startTime: DateTimeInput,
-    endTime: Nullable(DateTimeInput),
+    endTime: NullableInput(DateTimeInput),
     ...statFields,
   }),
   { additionalProperties: false, minProperties: 1 },

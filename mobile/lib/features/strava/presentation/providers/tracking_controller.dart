@@ -1,14 +1,18 @@
+// ignore_for_file: prefer_initializing_formals
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/activity_record.dart';
 import '../../domain/activity_session.dart';
 import '../../domain/activity_stats.dart';
 import '../../domain/activity_type.dart';
 import '../../domain/gps_filter.dart';
 import '../../domain/track_point.dart';
+import '../../services/activity_recorder.dart';
 import '../../services/location_source.dart';
 import '../../services/step_counter.dart';
+import 'strava_providers.dart';
 
 /// Something the user may need to act on while tracking.
 enum TrackingIssue {
@@ -81,11 +85,15 @@ class TrackingController extends StateNotifier<TrackingState> {
 
   final LocationSource _source;
   final StepCounter? _steps;
+  final ActivityRecorder? _recorder;
   final DateTime Function() _now;
 
-  TrackingController(this._source, {StepCounter? steps, DateTime Function()? now})
-      // ignore: prefer_initializing_formals
+  /// How often the live numbers are written to the database.
+  static const checkpointEvery = 5;
+
+  TrackingController(this._source, {StepCounter? steps, ActivityRecorder? recorder, DateTime Function()? now})
       : _steps = steps,
+        _recorder = recorder,
         _now = now ?? DateTime.now,
         super(const TrackingState());
 
@@ -95,15 +103,24 @@ class TrackingController extends StateNotifier<TrackingState> {
   StreamSubscription<int>? _stepSub;
   Timer? _ticker;
   DateTime? _lastAcceptedAt;
+  bool _starting = false;
+  int _ticks = 0;
 
   /// Starts a session. Returns false (and sets [TrackingState.issue]) when it
   /// cannot: permission or GPS missing. A second call while a session is
   /// running is ignored, so two sessions can never run at once.
   Future<bool> start(ActivityType type, {double weightKg = 70}) async {
-    if (state.isTracking) return false;
+    if (state.isTracking || _starting) return false;
+    _starting = true;
+    try {
+      return await _startChecked(type, weightKg);
+    } finally {
+      _starting = false;
+    }
+  }
 
+  Future<bool> _startChecked(ActivityType type, double weightKg) async {
     final readiness = await _source.ensureReady();
-    if (state.isTracking) return false; // a concurrent start won the race
     if (readiness != LocationReadiness.ready) {
       state = state.copyWith(
         type: type,
@@ -117,8 +134,14 @@ class TrackingController extends StateNotifier<TrackingState> {
     }
 
     final now = _now();
+    // Create the database row first so even a crash right after Start is
+    // recoverable. A storage failure must not stop the rider recording.
+    try {
+      await _recorder?.begin(type, now);
+    } catch (_) {}
     final session = ActivitySession(type: type, weightKg: weightKg)..start(now);
     _session = session;
+    _ticks = 0;
     _lastAcceptedAt = now;
     state = TrackingState(status: SessionStatus.active, type: type, startedAt: now);
 
@@ -156,6 +179,7 @@ class TrackingController extends StateNotifier<TrackingState> {
     if (session == null) return;
     final verdict = session.addPoint(point);
     if (verdict == FixVerdict.accepted) {
+      _recorder?.addPoint(point);
       _lastAcceptedAt = _now();
       state = state.copyWith(
         route: session.points,
@@ -182,6 +206,9 @@ class TrackingController extends StateNotifier<TrackingState> {
       issue = TrackingIssue.signalLost;
     }
     state = state.copyWith(stats: session.snapshot(now), issue: issue);
+    if (session.status == SessionStatus.active && ++_ticks % checkpointEvery == 0) {
+      _recorder?.checkpoint(state.stats, RecordStatus.recording);
+    }
   }
 
   void pause() {
@@ -194,6 +221,7 @@ class TrackingController extends StateNotifier<TrackingState> {
       issue: TrackingIssue.none,
       stats: session.snapshot(_now()),
     );
+    _recorder?.checkpoint(state.stats, RecordStatus.paused);
   }
 
   void resume() {
@@ -204,6 +232,7 @@ class TrackingController extends StateNotifier<TrackingState> {
     _lastAcceptedAt = now;
     _positions?.resume();
     state = state.copyWith(status: SessionStatus.active, stats: session.snapshot(now));
+    _recorder?.checkpoint(state.stats, RecordStatus.recording);
   }
 
   /// Ends the session and keeps the final numbers and route in the state for
@@ -221,6 +250,21 @@ class TrackingController extends StateNotifier<TrackingState> {
       issue: TrackingIssue.none,
       finishedAt: now,
     );
+    _recorder?.finish(state.stats, now);
+  }
+
+  /// Keep the finished activity: it is queued for upload and the screen resets.
+  Future<void> save() async {
+    if (state.status != SessionStatus.finished) return;
+    await _recorder?.save();
+    reset();
+  }
+
+  /// Throw the finished activity away, including its stored route.
+  Future<void> discard() async {
+    if (state.status != SessionStatus.finished) return;
+    await _recorder?.discard();
+    reset();
   }
 
   /// Back to a blank slate after the summary is saved or discarded.
@@ -262,5 +306,9 @@ final locationSourceProvider = Provider<LocationSource>((ref) => GeolocatorLocat
 /// The single active tracking session. Not auto-disposed: leaving the
 /// tracking screen must not stop an activity.
 final trackingControllerProvider = StateNotifierProvider<TrackingController, TrackingState>((ref) {
-  return TrackingController(ref.watch(locationSourceProvider), steps: PedometerStepCounter());
+  return TrackingController(
+    ref.watch(locationSourceProvider),
+    steps: PedometerStepCounter(),
+    recorder: ref.watch(activityRecorderProvider),
+  );
 });

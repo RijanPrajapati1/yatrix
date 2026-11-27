@@ -154,6 +154,7 @@ Full request and response details are at `/docs`. All paths are under `/api/v1`.
 | **Groups** | `GET /groups?sort=popular\|newest` · `GET /groups/mine` · `POST /groups` · `GET/PATCH/DELETE /groups/:id` · `POST /groups/:id/join` · `POST /groups/:id/leave` · `GET /groups/:id/members` · `GET/POST /groups/:id/messages` |
 | **Notifications** | `GET /notifications` (includes `unreadCount`) · `GET /notifications/unread-count` · `POST /notifications/:id/read` · `POST /notifications/read-all` · `DELETE /notifications/:id` · `POST/DELETE /me/devices` (push tokens) |
 | **Explore** | `GET /places/nearby?lat=&lng=&radiusKm=` (nearest first; filters: `category`, `activity`, `minRating`, `q`) · `GET /places?sort=top\|newest` · `POST /places` · `GET/PATCH/DELETE /places/:id` · `PUT/DELETE /places/:id/save` · `GET /places/:id/reviews` · `PUT/DELETE /places/:id/review` · `GET /me/saved-places` · `GET /users/:id/places` |
+| **Activities** | `POST /activities` (idempotent upsert by client-generated `id`: 201 first time, 200 on repeat) · `GET /activities?type=` (newest first) · `GET/PATCH/DELETE /activities/:id` · `POST /activities/:id/points` (≤ 1000 points per request, idempotent by `seq`) · `GET /activities/:id/points?afterSeq=&limit=` |
 | **Home** | `GET /home?category=&lat=&lng=` (featured ride, next 6 rides, 2 posts, recommended riders, places to explore, banners, badges) · `GET /me/badges` · `GET /banners` · `GET /meta` (public: enum options and labels) |
 | **Uploads** | `POST /uploads` (multipart `file` plus optional `purpose`; returns `url`) · `DELETE /uploads/:id` · files are served at `GET /uploads/*` |
 | **Admin** | `GET /admin/stats` · `GET /admin/users` · `PATCH /admin/users/:id/role` · `DELETE /admin/users/:id` · `GET /admin/rides` · `DELETE /admin/rides/:id` · `GET /admin/ride-requests` · `GET /admin/posts` · `DELETE /admin/posts/:id` · `GET /admin/groups` · `DELETE /admin/groups/:id` · `GET /admin/places` · `DELETE /admin/places/:id` · `GET/POST /admin/banners` · `PATCH/DELETE /admin/banners/:id` · `GET /admin/audit-log` |
@@ -166,6 +167,13 @@ Full request and response details are at `/docs`. All paths are under `/api/v1`.
 - Only the organizer or an admin can approve or decline a request. The request must still be pending and the ride must not have started. Approving checks capacity under a row lock. A decline can include a reason, which the rider sees in `myRequest.declineReason` and in the `requestDeclined` notification.
 - A declined rider can ask again, which puts the request back to pending. `DELETE /rides/:id/join` withdraws a pending request or leaves a ride you were approved for.
 - Editing a ride sends approved riders and pending requesters a `rideUpdated` notification that says what changed. Cancelling a ride notifies them too. A `rideReminder` goes out 2 hours before the start (set with `RIDE_REMINDER_LEAD_MINUTES`).
+
+### Activity rules
+
+- Activities (walking, running, cycling) are recorded offline on the phone and synced later, so every write is idempotent. The app generates the activity `id` (a UUID). `POST /activities` creates it (201) or, if the caller already has that id, updates its stats (200). An id that belongs to another rider returns 409 `ACTIVITY_ID_TAKEN`. Every other route returns 404 `ACTIVITY_NOT_FOUND` for activities that are not the caller's.
+- `POST /activities/:id/points` takes `{ points: [{ seq, lat, lng, alt?, acc?, spd?, hdg?, t }] }` (`t` is epoch milliseconds, at most 1000 points per request, at most 200,000 per activity). Points whose `seq` is already stored are skipped, so a failed upload can simply be retried. The reply is `{ accepted, total }`: points newly stored by this request and the activity's point count. `pointCount` is kept by the server.
+- `GET /activities/:id/points` returns `{ items, nextAfterSeq }` ordered by `seq` (default 2000, up to 5000 per page); pass `nextAfterSeq` back as `afterSeq`. `GET /activities` uses the usual `{ items, nextCursor }`.
+- To add an activity type, add it to the `ActivityType` enum in `schema.prisma`, to `ACTIVITY_TYPES` in `src/constants/enums.ts`, and in a migration (`ALTER TYPE "activity_type" ADD VALUE '…'`).
 
 ### Explore rules
 
