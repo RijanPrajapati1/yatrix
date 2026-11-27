@@ -99,16 +99,18 @@ class Journey {
         hasLocalPoints: hasLocalPoints ?? this.hasLocalPoints,
       );
 
-  /// Body for `POST /journeys` (idempotent).
+  /// Body for `POST /journeys` (idempotent). The server keeps any field that
+  /// is omitted and clears one sent as null, so clearable fields are always
+  /// sent: reopening a journey must be able to remove its end date.
   Map<String, Object?> toApiJson() => {
         'id': id,
         'title': title,
         'description': description,
         'startDate': startDate.toUtc().toIso8601String(),
-        if (endDate != null) 'endDate': endDate!.toUtc().toIso8601String(),
+        'endDate': endDate?.toUtc().toIso8601String(),
         'visibility': visibility.name,
         'distanceKm': distanceKm,
-        if (coverUrl != null) 'coverUrl': coverUrl,
+        'coverUrl': coverUrl,
       };
 
   factory Journey.fromApiJson(Map<String, dynamic> json) {
@@ -203,16 +205,17 @@ class JourneyStop {
         lastError: clearError ? null : (lastError ?? this.lastError),
       );
 
-  /// Body for `POST /journeys/:id/stops` (idempotent).
+  /// Body for `POST /journeys/:id/stops` (idempotent). Optional fields are
+  /// sent as null when empty so an edit that clears one really clears it.
   Map<String, Object?> toApiJson() => {
         'id': id,
         'kind': kind.name,
-        if (title != null) 'title': title,
-        if (text != null) 'text': text,
-        if (photoUrl != null) 'photoUrl': photoUrl,
-        if (placeName != null) 'placeName': placeName,
-        if (lat != null) 'lat': lat,
-        if (lng != null) 'lng': lng,
+        'title': title,
+        'text': text,
+        'photoUrl': photoUrl,
+        'placeName': placeName,
+        'lat': lat,
+        'lng': lng,
         'recordedAt': recordedAt.toUtc().toIso8601String(),
       };
 

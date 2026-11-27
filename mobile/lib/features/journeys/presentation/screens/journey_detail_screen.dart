@@ -89,7 +89,8 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
   }
 
   Future<void> _endOrReopen(Journey journey) async {
-    final repo = (await _repo());
+    final repo = await _repo();
+    if (!mounted) return;
     if (journey.isOpen) {
       final ok = await showDialog<bool>(
         context: context,

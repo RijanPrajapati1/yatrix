@@ -188,6 +188,17 @@ void main() {
       expect(await local.points(j.id), isEmpty);
     });
 
+    test('API bodies send explicit nulls so reopening/clearing reaches the server', () {
+      final open = Journey(id: 'x', title: 't', startDate: DateTime.utc(2026));
+      expect(open.toApiJson().containsKey('endDate'), isTrue);
+      expect(open.toApiJson()['endDate'], isNull);
+      final stop = JourneyStop(id: 's', journeyId: 'x', kind: StopKind.note, text: 'hi', recordedAt: DateTime.utc(2026));
+      final body = stop.toApiJson();
+      expect(body['text'], 'hi');
+      expect(body.containsKey('photoUrl') && body['photoUrl'] == null, isTrue);
+      expect(body['lat'], isNull);
+    });
+
     test('dayCount counts the first day as day 1', () {
       final j = Journey(id: 'x', title: 't', startDate: DateTime(2026, 3, 1, 22), endDate: DateTime(2026, 3, 4, 8));
       expect(j.dayCount(), 4);
