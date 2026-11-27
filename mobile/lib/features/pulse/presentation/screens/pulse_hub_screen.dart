@@ -7,7 +7,6 @@ import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/widgets/app_app_bar.dart';
-import '../../../../shared/widgets/app_error_widget.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/loading_widget.dart';
 import '../../domain/activity_record.dart';
@@ -72,23 +71,14 @@ class PulseHubScreen extends ConsumerWidget {
         Expanded(
           child: history.when(
             loading: () => const LoadingWidget(),
-            error: (e, _) => AppErrorWidget(
-              message: e is UnsupportedError
-                  ? (e.message ?? 'Not supported on this device')
-                  : 'Could not open your activities on this device.\n$e',
-              onRetry: () => ref.invalidate(activityHistoryProvider),
-            ),
+            // If the saved activities can't be read (for example in a browser,
+            // where there is no on-device storage), show the same friendly
+            // empty state instead of an error: there is simply nothing to list.
+            error: (e, _) => const _EmptyHistory(),
             data: (items) => RefreshIndicator(
               onRefresh: () => _refresh(context, ref),
               child: items.isEmpty
-                  ? ListView(children: const [
-                      SizedBox(height: 80),
-                      EmptyState(
-                        icon: Icons.directions_run,
-                        title: 'No activities yet',
-                        message: 'Record a walk, run or ride. It works without internet and uploads later.',
-                      ),
-                    ])
+                  ? const _EmptyHistory()
                   : ListView.separated(
                       padding: const EdgeInsets.only(bottom: 96),
                       itemCount: items.length,
@@ -100,6 +90,23 @@ class PulseHubScreen extends ConsumerWidget {
         ),
       ]),
     );
+  }
+}
+
+class _EmptyHistory extends StatelessWidget {
+  const _EmptyHistory();
+
+  @override
+  Widget build(BuildContext context) {
+    // Scrollable so pull-to-refresh still works on an empty list.
+    return ListView(children: const [
+      SizedBox(height: 80),
+      EmptyState(
+        icon: Icons.directions_run,
+        title: 'No activities yet',
+        message: 'Record a walk, run or ride. It works without internet and uploads later.',
+      ),
+    ]);
   }
 }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,8 +30,11 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
 
   Future<void> _start() async {
     setState(() => _busy = true);
-    await ref.read(trackingControllerProvider.notifier).start(_selected);
-    if (mounted) setState(() => _busy = false);
+    try {
+      await ref.read(trackingControllerProvider.notifier).start(_selected);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _confirmFinish() async {
@@ -230,7 +235,7 @@ class _LiveStats extends StatelessWidget {
           Text('PAUSED', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.error)),
         const SizedBox(height: AppDimensions.spaceSm),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          StatTile(label: 'Time', value: ActivityStats.formatDuration(s.duration)),
+          const _Stopwatch(),
           StatTile(label: 'Pace', value: ActivityStats.formatPace(s.currentPaceMinKm), unit: '/km'),
           StatTile(label: 'Avg pace', value: ActivityStats.formatPace(s.averagePaceMinKm), unit: '/km'),
         ]),
@@ -271,6 +276,11 @@ class _IssueBanner extends ConsumerWidget {
           'Turn on',
         ),
       TrackingIssue.signalLost => ('Weak GPS signal. Your route may have a gap.', null, null),
+      TrackingIssue.unavailable => (
+          'Location is not available on this device. Run Pulse on an Android or iOS phone to record a route.',
+          null,
+          null,
+        ),
     };
     if (state.issue == TrackingIssue.none) return const SizedBox.shrink();
     return MaterialBanner(
@@ -280,5 +290,39 @@ class _IssueBanner extends ConsumerWidget {
         if (action != null) TextButton(onPressed: action, child: Text(actionLabel!)) else const SizedBox.shrink(),
       ],
     );
+  }
+}
+
+/// The on-screen stopwatch. It runs its own 250 ms timer and reads the
+/// controller's clock directly, so it moves smoothly every second whether or
+/// not a GPS fix arrives, and holds still while paused.
+class _Stopwatch extends ConsumerStatefulWidget {
+  const _Stopwatch();
+
+  @override
+  ConsumerState<_Stopwatch> createState() => _StopwatchState();
+}
+
+class _StopwatchState extends ConsumerState<_Stopwatch> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final elapsed = ref.read(trackingControllerProvider.notifier).elapsed();
+    return StatTile(label: 'Time', value: ActivityStats.formatDuration(elapsed));
   }
 }

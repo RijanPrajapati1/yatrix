@@ -63,6 +63,25 @@ void main() {
     expect(find.text('Pause'), findsNothing);
   });
 
+  testWidgets('the stopwatch counts up on screen without any GPS fix', (tester) async {
+    await tester.pumpWidget(_app(_Source()));
+    await tester.pump();
+    await tester.tap(find.textContaining('Start running'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('0:00'), findsOneWidget);
+
+    // Real clock moves forward while the widget's own timer repaints.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2300)));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('0:02'), findsOneWidget);
+
+    await tester.tap(find.text('Finish'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Finish').last);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('tracking shows live stats with Pause and Finish; pause becomes Resume', (tester) async {
     await tester.pumpWidget(_app(_Source()));
     await tester.pump();

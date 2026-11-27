@@ -23,6 +23,10 @@ enum TrackingIssue {
 
   /// Tracking, but no usable fix for a while (tunnel, indoors).
   signalLost,
+
+  /// Location can't be read on this device at all (no GPS hardware or no
+  /// location plugin, e.g. a desktop computer).
+  unavailable,
 }
 
 class TrackingState {
@@ -120,7 +124,13 @@ class TrackingController extends StateNotifier<TrackingState> {
   }
 
   Future<bool> _startChecked(ActivityType type, double weightKg) async {
-    final readiness = await _source.ensureReady();
+    LocationReadiness readiness;
+    try {
+      readiness = await _source.ensureReady().timeout(const Duration(seconds: 15));
+    } catch (_) {
+      state = state.copyWith(type: type, issue: TrackingIssue.unavailable);
+      return false;
+    }
     if (readiness != LocationReadiness.ready) {
       state = state.copyWith(
         type: type,
@@ -137,7 +147,7 @@ class TrackingController extends StateNotifier<TrackingState> {
     // Create the database row first so even a crash right after Start is
     // recoverable. A storage failure must not stop the rider recording.
     try {
-      await _recorder?.begin(type, now);
+      await _recorder?.begin(type, now).timeout(const Duration(seconds: 5));
     } catch (_) {}
     final session = ActivitySession(type: type, weightKg: weightKg)..start(now);
     _session = session;
@@ -145,9 +155,15 @@ class TrackingController extends StateNotifier<TrackingState> {
     _lastAcceptedAt = now;
     state = TrackingState(status: SessionStatus.active, type: type, startedAt: now);
 
-    _listen(type);
-    unawaited(_startSteps());
+    // The clock starts first and independently: whatever goes wrong with GPS
+    // or the step sensor below, the stopwatch and statistics keep running.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _refresh());
+    try {
+      _listen(type);
+    } catch (_) {
+      state = state.copyWith(issue: TrackingIssue.unavailable);
+    }
+    unawaited(_startSteps());
     return true;
   }
 
@@ -210,6 +226,11 @@ class TrackingController extends StateNotifier<TrackingState> {
       _recorder?.checkpoint(state.stats, RecordStatus.recording);
     }
   }
+
+  /// Active time so far, excluding pauses. Cheap enough for the UI to read
+  /// several times a second, so the on-screen stopwatch never waits for a
+  /// GPS fix or a state change to move.
+  Duration elapsed() => _session?.duration(_now()) ?? Duration.zero;
 
   void pause() {
     final session = _session;

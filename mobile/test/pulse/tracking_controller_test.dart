@@ -13,15 +13,21 @@ class FakeSource implements LocationSource {
   final fixes = StreamController<TrackPoint>.broadcast();
   final service = StreamController<bool>.broadcast();
   int ensureCalls = 0;
+  bool throwOnReady = false;
+  bool throwOnPositions = false;
 
   @override
   Future<LocationReadiness> ensureReady() async {
     ensureCalls++;
+    if (throwOnReady) throw UnsupportedError('no location plugin');
     return readiness;
   }
 
   @override
-  Stream<TrackPoint> positions(ActivityType type) => fixes.stream;
+  Stream<TrackPoint> positions(ActivityType type) {
+    if (throwOnPositions) throw UnsupportedError('no location plugin');
+    return fixes.stream;
+  }
   @override
   Stream<bool> serviceEnabledChanges() => service.stream;
   @override
@@ -130,6 +136,38 @@ void main() {
     controller.reset();
     expect(await controller.start(ActivityType.cycling), isTrue);
     expect(controller.state.type, ActivityType.cycling);
+  });
+
+  group('clock', () {
+    test('keeps ticking even when the location stream cannot start', () async {
+      source.throwOnPositions = true;
+      expect(await controller.start(ActivityType.running), isTrue);
+      expect(controller.state.issue, TrackingIssue.unavailable);
+
+      clock = clock.add(const Duration(seconds: 7));
+      await Future<void>.delayed(const Duration(milliseconds: 1100)); // real 1 s tick
+      expect(controller.state.stats.duration, const Duration(seconds: 7));
+      expect(controller.elapsed(), const Duration(seconds: 7));
+    });
+
+    test('elapsed() moves with the clock and freezes while paused', () async {
+      await controller.start(ActivityType.walking);
+      clock = clock.add(const Duration(seconds: 3));
+      expect(controller.elapsed(), const Duration(seconds: 3));
+      controller.pause();
+      clock = clock.add(const Duration(minutes: 1));
+      expect(controller.elapsed(), const Duration(seconds: 3));
+      controller.resume();
+      clock = clock.add(const Duration(seconds: 2));
+      expect(controller.elapsed(), const Duration(seconds: 5));
+    });
+
+    test('a location plugin that throws does not leave a half-started session', () async {
+      source.throwOnReady = true;
+      expect(await controller.start(ActivityType.running), isFalse);
+      expect(controller.state.status, SessionStatus.idle);
+      expect(controller.state.issue, TrackingIssue.unavailable);
+    });
   });
 
   group('steps', () {
