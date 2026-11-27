@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart' show databaseFactoryFfi, sqfliteFfiInit;
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
@@ -16,12 +19,28 @@ import '../../services/activity_sync_service.dart';
 
 /// The on-device activity database, opened once on first use.
 final activityDatabaseProvider = FutureProvider<Database>((ref) async {
-  final path = p.join(await getDatabasesPath(), 'yatrix_activities.db');
-  final db = await openDatabase(
+  if (kIsWeb) {
+    throw UnsupportedError('Activity tracking needs the Android or iOS app. It is not available in the browser.');
+  }
+  final String path;
+  final DatabaseFactory factory;
+  if (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS) {
+    factory = databaseFactory;
+    path = p.join(await getDatabasesPath(), 'yatrix_activities.db');
+  } else {
+    // Linux / Windows / macOS: sqflite has no native plugin there, so use the
+    // FFI implementation (handy for developing the app on a desktop).
+    sqfliteFfiInit();
+    factory = databaseFactoryFfi;
+    path = p.join((await getApplicationSupportDirectory()).path, 'yatrix_activities.db');
+  }
+  final db = await factory.openDatabase(
     path,
-    version: ActivityLocalDataSource.version,
-    onConfigure: ActivityLocalDataSource.onConfigure,
-    onCreate: ActivityLocalDataSource.onCreate,
+    options: OpenDatabaseOptions(
+      version: ActivityLocalDataSource.version,
+      onConfigure: ActivityLocalDataSource.onConfigure,
+      onCreate: ActivityLocalDataSource.onCreate,
+    ),
   );
   ref.onDispose(db.close);
   return db;

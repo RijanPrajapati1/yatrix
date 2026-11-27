@@ -72,7 +72,12 @@ class PulseHubScreen extends ConsumerWidget {
         Expanded(
           child: history.when(
             loading: () => const LoadingWidget(),
-            error: (e, _) => AppErrorWidget(message: 'Could not load activities', onRetry: () => ref.invalidate(activityHistoryProvider)),
+            error: (e, _) => AppErrorWidget(
+              message: e is UnsupportedError
+                  ? (e.message ?? 'Not supported on this device')
+                  : 'Could not open your activities on this device.\n$e',
+              onRetry: () => ref.invalidate(activityHistoryProvider),
+            ),
             data: (items) => RefreshIndicator(
               onRefresh: () => _refresh(context, ref),
               child: items.isEmpty
