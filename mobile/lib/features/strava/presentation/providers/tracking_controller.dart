@@ -1,0 +1,237 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../domain/activity_session.dart';
+import '../../domain/activity_stats.dart';
+import '../../domain/activity_type.dart';
+import '../../domain/gps_filter.dart';
+import '../../domain/track_point.dart';
+import '../../services/location_source.dart';
+
+/// Something the user may need to act on while tracking.
+enum TrackingIssue {
+  none,
+  permissionDenied,
+  permissionDeniedForever,
+  gpsDisabled,
+
+  /// Tracking, but no usable fix for a while (tunnel, indoors).
+  signalLost,
+}
+
+class TrackingState {
+  final SessionStatus status;
+  final ActivityType type;
+  final ActivityStats stats;
+  final List<TrackPoint> route;
+  final TrackPoint? lastFix;
+  final TrackingIssue issue;
+  final DateTime? startedAt;
+  final DateTime? finishedAt;
+
+  const TrackingState({
+    this.status = SessionStatus.idle,
+    this.type = ActivityType.running,
+    this.stats = ActivityStats.empty,
+    this.route = const [],
+    this.lastFix,
+    this.issue = TrackingIssue.none,
+    this.startedAt,
+    this.finishedAt,
+  });
+
+  bool get isTracking => status == SessionStatus.active || status == SessionStatus.paused;
+
+  TrackingState copyWith({
+    SessionStatus? status,
+    ActivityType? type,
+    ActivityStats? stats,
+    List<TrackPoint>? route,
+    TrackPoint? lastFix,
+    TrackingIssue? issue,
+    DateTime? startedAt,
+    DateTime? finishedAt,
+  }) =>
+      TrackingState(
+        status: status ?? this.status,
+        type: type ?? this.type,
+        stats: stats ?? this.stats,
+        route: route ?? this.route,
+        lastFix: lastFix ?? this.lastFix,
+        issue: issue ?? this.issue,
+        startedAt: startedAt ?? this.startedAt,
+        finishedAt: finishedAt ?? this.finishedAt,
+      );
+}
+
+/// Owns the one tracking session: GPS subscription, the statistics engine and
+/// the lifecycle (start, pause, resume, finish). Widgets only watch the state.
+class TrackingController extends StateNotifier<TrackingState> {
+  /// No accepted fix for this long while active means the signal is lost.
+  static const signalLostAfter = Duration(seconds: 15);
+
+  final LocationSource _source;
+  final DateTime Function() _now;
+
+  TrackingController(this._source, {DateTime Function()? now})
+      : _now = now ?? DateTime.now,
+        super(const TrackingState());
+
+  ActivitySession? _session;
+  StreamSubscription<TrackPoint>? _positions;
+  StreamSubscription<bool>? _service;
+  Timer? _ticker;
+  DateTime? _lastAcceptedAt;
+
+  /// Starts a session. Returns false (and sets [TrackingState.issue]) when it
+  /// cannot: permission or GPS missing. A second call while a session is
+  /// running is ignored, so two sessions can never run at once.
+  Future<bool> start(ActivityType type, {double weightKg = 70}) async {
+    if (state.isTracking) return false;
+
+    final readiness = await _source.ensureReady();
+    if (state.isTracking) return false; // a concurrent start won the race
+    if (readiness != LocationReadiness.ready) {
+      state = state.copyWith(
+        type: type,
+        issue: switch (readiness) {
+          LocationReadiness.serviceDisabled => TrackingIssue.gpsDisabled,
+          LocationReadiness.permissionDenied => TrackingIssue.permissionDenied,
+          _ => TrackingIssue.permissionDeniedForever,
+        },
+      );
+      return false;
+    }
+
+    final now = _now();
+    final session = ActivitySession(type: type, weightKg: weightKg)..start(now);
+    _session = session;
+    _lastAcceptedAt = now;
+    state = TrackingState(status: SessionStatus.active, type: type, startedAt: now);
+
+    _listen(type);
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _refresh());
+    return true;
+  }
+
+  void _listen(ActivityType type) {
+    _positions = _source.positions(type).listen(_onFix, onError: (_) {
+      state = state.copyWith(issue: TrackingIssue.gpsDisabled);
+    });
+    _service = _source.serviceEnabledChanges().listen((enabled) {
+      if (!state.isTracking) return;
+      state = state.copyWith(issue: enabled ? TrackingIssue.none : TrackingIssue.gpsDisabled);
+    });
+  }
+
+  void _onFix(TrackPoint point) {
+    final session = _session;
+    if (session == null) return;
+    final verdict = session.addPoint(point);
+    if (verdict == FixVerdict.accepted) {
+      _lastAcceptedAt = _now();
+      state = state.copyWith(
+        route: session.points,
+        lastFix: point,
+        issue: state.issue == TrackingIssue.signalLost ? TrackingIssue.none : null,
+        stats: session.snapshot(_now()),
+      );
+    } else if (verdict == FixVerdict.stationary) {
+      // Not movement, but the rider is still here: keep the marker fresh.
+      _lastAcceptedAt = _now();
+      state = state.copyWith(lastFix: point);
+    }
+  }
+
+  void _refresh() {
+    final session = _session;
+    if (session == null) return;
+    final now = _now();
+    var issue = state.issue;
+    if (session.status == SessionStatus.active &&
+        issue == TrackingIssue.none &&
+        _lastAcceptedAt != null &&
+        now.difference(_lastAcceptedAt!) > signalLostAfter) {
+      issue = TrackingIssue.signalLost;
+    }
+    state = state.copyWith(stats: session.snapshot(now), issue: issue);
+  }
+
+  void pause() {
+    final session = _session;
+    if (session == null || session.status != SessionStatus.active) return;
+    session.pause(_now());
+    _positions?.pause();
+    state = state.copyWith(
+      status: SessionStatus.paused,
+      issue: TrackingIssue.none,
+      stats: session.snapshot(_now()),
+    );
+  }
+
+  void resume() {
+    final session = _session;
+    if (session == null || session.status != SessionStatus.paused) return;
+    final now = _now();
+    session.resume(now);
+    _lastAcceptedAt = now;
+    _positions?.resume();
+    state = state.copyWith(status: SessionStatus.active, stats: session.snapshot(now));
+  }
+
+  /// Ends the session and keeps the final numbers and route in the state for
+  /// the summary screen. Stops GPS so the battery isn't drained.
+  void finish() {
+    final session = _session;
+    if (session == null || !state.isTracking) return;
+    final now = _now();
+    session.finish(now);
+    _stopStreams();
+    state = state.copyWith(
+      status: SessionStatus.finished,
+      route: session.points,
+      stats: session.snapshot(now),
+      issue: TrackingIssue.none,
+      finishedAt: now,
+    );
+  }
+
+  /// Back to a blank slate after the summary is saved or discarded.
+  void reset() {
+    _stopStreams();
+    _session = null;
+    state = const TrackingState();
+  }
+
+  /// Feeds the hardware step total (Phase 4). Null when unsupported.
+  void updateSteps(int? steps) {
+    final session = _session;
+    if (session == null) return;
+    session.setSteps(steps);
+    state = state.copyWith(stats: session.snapshot(_now()));
+  }
+
+  void _stopStreams() {
+    _ticker?.cancel();
+    _ticker = null;
+    _positions?.cancel();
+    _positions = null;
+    _service?.cancel();
+    _service = null;
+  }
+
+  @override
+  void dispose() {
+    _stopStreams();
+    super.dispose();
+  }
+}
+
+final locationSourceProvider = Provider<LocationSource>((ref) => GeolocatorLocationSource());
+
+/// The single active tracking session. Not auto-disposed: leaving the
+/// tracking screen must not stop an activity.
+final trackingControllerProvider = StateNotifierProvider<TrackingController, TrackingState>((ref) {
+  return TrackingController(ref.watch(locationSourceProvider));
+});
