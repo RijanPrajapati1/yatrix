@@ -3,15 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:yatrix/core/errors/app_exception.dart';
 import 'package:yatrix/core/network/api_client.dart';
-import 'package:yatrix/features/strava/data/activity_local_datasource.dart';
-import 'package:yatrix/features/strava/data/activity_remote_datasource.dart';
-import 'package:yatrix/features/strava/data/activity_repository.dart';
-import 'package:yatrix/features/strava/domain/activity_record.dart';
-import 'package:yatrix/features/strava/domain/activity_stats.dart';
-import 'package:yatrix/features/strava/domain/activity_type.dart';
-import 'package:yatrix/features/strava/domain/track_point.dart';
-import 'package:yatrix/features/strava/services/activity_recorder.dart';
-import 'package:yatrix/features/strava/services/activity_sync_service.dart';
+import 'package:yatrix/features/pulse/data/activity_local_datasource.dart';
+import 'package:yatrix/features/pulse/data/activity_remote_datasource.dart';
+import 'package:yatrix/features/pulse/data/activity_repository.dart';
+import 'package:yatrix/features/pulse/domain/activity_record.dart';
+import 'package:yatrix/features/pulse/domain/activity_stats.dart';
+import 'package:yatrix/features/pulse/domain/activity_type.dart';
+import 'package:yatrix/features/pulse/domain/track_point.dart';
+import 'package:yatrix/features/pulse/services/activity_recorder.dart';
+import 'package:yatrix/features/pulse/services/activity_sync_service.dart';
 
 /// Pretends to be the server: remembers what it received so tests can check
 /// idempotency, and can be told to fail.

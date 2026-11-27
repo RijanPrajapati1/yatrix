@@ -12,7 +12,7 @@ import '../../domain/track_point.dart';
 import '../../services/activity_recorder.dart';
 import '../../services/location_source.dart';
 import '../../services/step_counter.dart';
-import 'strava_providers.dart';
+import 'pulse_providers.dart';
 
 /// Something the user may need to act on while tracking.
 enum TrackingIssue {

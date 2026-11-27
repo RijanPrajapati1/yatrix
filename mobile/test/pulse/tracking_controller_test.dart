@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yatrix/features/strava/domain/activity_session.dart';
-import 'package:yatrix/features/strava/domain/activity_type.dart';
-import 'package:yatrix/features/strava/domain/track_point.dart';
-import 'package:yatrix/features/strava/presentation/providers/tracking_controller.dart';
-import 'package:yatrix/features/strava/services/location_source.dart';
-import 'package:yatrix/features/strava/services/step_counter.dart';
+import 'package:yatrix/features/pulse/domain/activity_session.dart';
+import 'package:yatrix/features/pulse/domain/activity_type.dart';
+import 'package:yatrix/features/pulse/domain/track_point.dart';
+import 'package:yatrix/features/pulse/presentation/providers/tracking_controller.dart';
+import 'package:yatrix/features/pulse/services/location_source.dart';
+import 'package:yatrix/features/pulse/services/step_counter.dart';
 
 class FakeSource implements LocationSource {
   LocationReadiness readiness = LocationReadiness.ready;

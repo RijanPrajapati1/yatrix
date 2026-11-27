@@ -8,7 +8,7 @@ import '../../../../shared/widgets/app_error_widget.dart';
 import '../../../../shared/widgets/loading_widget.dart';
 import '../../domain/activity_record.dart';
 import '../../domain/track_point.dart';
-import '../providers/strava_providers.dart';
+import '../providers/pulse_providers.dart';
 import '../widgets/activity_summary_view.dart';
 
 final _routeProvider = FutureProvider.autoDispose.family<List<TrackPoint>, ActivityRecord>((ref, record) async {

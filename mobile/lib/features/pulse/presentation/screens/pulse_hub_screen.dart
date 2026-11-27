@@ -13,14 +13,14 @@ import '../../../../shared/widgets/loading_widget.dart';
 import '../../domain/activity_record.dart';
 import '../../domain/activity_session.dart';
 import '../../domain/activity_stats.dart';
-import '../providers/strava_providers.dart';
+import '../providers/pulse_providers.dart';
 import '../providers/tracking_controller.dart';
 import '../widgets/activity_summary_view.dart';
 
 /// Home of the activity-tracking module: history, sync status and the entry
 /// point for recording. Reached from Settings.
-class StravaHubScreen extends ConsumerWidget {
-  const StravaHubScreen({super.key});
+class PulseHubScreen extends ConsumerWidget {
+  const PulseHubScreen({super.key});
 
   Future<void> _refresh(BuildContext context, WidgetRef ref) async {
     try {
@@ -45,7 +45,7 @@ class StravaHubScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppAppBar(
-        title: 'Strava',
+        title: 'Pulse',
         actions: [
           IconButton(
             tooltip: 'Sync now',
@@ -57,7 +57,7 @@ class StravaHubScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(RouteNames.stravaTrack),
+        onPressed: () => context.push(RouteNames.pulseTrack),
         icon: Icon(tracking.isTracking ? Icons.timer : Icons.fiber_manual_record),
         label: Text(tracking.isTracking ? 'Back to activity' : 'Record'),
       ),
@@ -115,7 +115,7 @@ class _ActivityTile extends StatelessWidget {
       title: Text('${record.distanceKm.toStringAsFixed(2)} km · ${ActivityStats.formatDuration(Duration(seconds: record.durationSec))}'),
       subtitle: Text('${record.type.label} · ${DateFormat('d MMM, h:mm a').format(record.startTime.toLocal())}'),
       trailing: Tooltip(message: label, child: Icon(icon, color: record.syncStatus == SyncStatus.failed ? Theme.of(context).colorScheme.error : null)),
-      onTap: () => context.push(RouteNames.stravaActivityPath(record.id)),
+      onTap: () => context.push(RouteNames.pulseActivityPath(record.id)),
     );
   }
 }

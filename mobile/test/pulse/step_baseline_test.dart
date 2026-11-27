@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yatrix/features/strava/services/step_counter.dart';
+import 'package:yatrix/features/pulse/services/step_counter.dart';
 
 void main() {
   test('does not count steps from before the activity started', () {

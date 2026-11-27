@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yatrix/core/location/location_service.dart';
 import 'package:yatrix/core/utils/geo.dart';
-import 'package:yatrix/features/strava/domain/activity_type.dart';
-import 'package:yatrix/features/strava/domain/track_point.dart';
-import 'package:yatrix/features/strava/presentation/providers/tracking_controller.dart';
-import 'package:yatrix/features/strava/presentation/screens/tracking_screen.dart';
-import 'package:yatrix/features/strava/services/location_source.dart';
+import 'package:yatrix/features/pulse/domain/activity_type.dart';
+import 'package:yatrix/features/pulse/domain/track_point.dart';
+import 'package:yatrix/features/pulse/presentation/providers/tracking_controller.dart';
+import 'package:yatrix/features/pulse/presentation/screens/tracking_screen.dart';
+import 'package:yatrix/features/pulse/services/location_source.dart';
 
 class _Source implements LocationSource {
   LocationReadiness readiness = LocationReadiness.ready;

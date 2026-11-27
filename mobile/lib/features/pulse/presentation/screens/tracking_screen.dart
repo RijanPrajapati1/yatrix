@@ -8,7 +8,7 @@ import '../../../../shared/widgets/app_app_bar.dart';
 import '../../domain/activity_session.dart';
 import '../../domain/activity_stats.dart';
 import '../../domain/activity_type.dart';
-import '../providers/strava_providers.dart';
+import '../providers/pulse_providers.dart';
 import '../providers/tracking_controller.dart';
 import '../widgets/activity_summary_view.dart';
 import '../widgets/route_map.dart';

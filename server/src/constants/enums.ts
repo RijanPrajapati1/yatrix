@@ -7,7 +7,7 @@
 export const ACTIVITY_CATEGORIES = ['cycling', 'trekking', 'hiking', 'riding'] as const;
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number];
 
-/** Kinds of tracked workouts (Strava-style). To add one, see the `ActivityType` enum in schema.prisma. */
+/** Kinds of tracked workouts. To add one, see the `ActivityType` enum in schema.prisma. */
 export const ACTIVITY_TYPES = ['walking', 'running', 'cycling'] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 

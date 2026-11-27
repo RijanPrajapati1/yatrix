@@ -155,10 +155,10 @@ class SettingsScreen extends ConsumerWidget {
             const _SectionLabel('Activities'),
             ListTile(
               leading: const Icon(Icons.directions_run),
-              title: const Text('Strava'),
+              title: const Text('Pulse'),
               subtitle: const Text('Track walks, runs and rides, even offline'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(RouteNames.strava),
+              onTap: () => context.push(RouteNames.pulse),
             ),
             const Divider(height: 1),
             const _SectionLabel('Support'),

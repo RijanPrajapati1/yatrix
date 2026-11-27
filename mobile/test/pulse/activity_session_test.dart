@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yatrix/features/strava/domain/activity_session.dart';
-import 'package:yatrix/features/strava/domain/activity_type.dart';
-import 'package:yatrix/features/strava/domain/gps_filter.dart';
-import 'package:yatrix/features/strava/domain/track_point.dart';
+import 'package:yatrix/features/pulse/domain/activity_session.dart';
+import 'package:yatrix/features/pulse/domain/activity_type.dart';
+import 'package:yatrix/features/pulse/domain/gps_filter.dart';
+import 'package:yatrix/features/pulse/domain/track_point.dart';
 
 final t0 = DateTime.utc(2026, 1, 1, 8);
 
