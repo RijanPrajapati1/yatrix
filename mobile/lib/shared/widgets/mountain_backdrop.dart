@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Layered mountain ridges, the app's signature motif. Drawn in translucent
 /// [color] over whatever sits behind it (usually a brand gradient), so it

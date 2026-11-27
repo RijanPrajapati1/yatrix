@@ -48,6 +48,7 @@ dependencies:
   image_picker: ^1.2.3
   firebase_core: ^4.15.0
   firebase_analytics: ^12.6.0
+  material_ui: ^0.0.1
 
 dev_dependencies:
   flutter_test:

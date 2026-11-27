@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Constrains content to a comfortable reading width on tablets/desktop
 /// while remaining full-width on phones, avoiding the need for per-screen
