@@ -33,6 +33,10 @@ class RouteNames {
 
   static const settings = '/settings';
 
+  static const strava = '/strava';
+  static const stravaTrack = '/strava/track';
+  static const stravaActivity = '/strava/activity/:id';
+
   static const explore = '/explore';
   static const savedPlaces = '/explore/saved';
   static const sharePlace = '/explore/share';
@@ -47,5 +51,6 @@ class RouteNames {
   static String conversationPath(String id) => '/messages/$id';
   static String communityPostPath(String id) => '/community/$id';
   static String userProfilePath(String id) => '/profile/$id';
+  static String stravaActivityPath(String id) => '/strava/activity/$id';
   static String placeDetailsPath(String id) => '/places/$id';
 }
