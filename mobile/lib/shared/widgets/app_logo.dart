@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The Yatrix brand mark (teal tile with a bike).
 class AppLogo extends StatelessWidget {
