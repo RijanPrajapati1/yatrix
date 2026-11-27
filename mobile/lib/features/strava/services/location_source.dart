@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart' hide ActivityType;
+import 'package:geolocator/geolocator.dart' as geo show ActivityType;
 
 import '../domain/activity_type.dart';
 import '../domain/track_point.dart';
@@ -52,10 +54,38 @@ class GeolocatorLocationSource implements LocationSource {
   Stream<TrackPoint> positions(ActivityType type) {
     // A small distance filter saves battery while standing still; the GPS
     // filter downstream does the real accuracy work.
-    final settings = LocationSettings(
-      accuracy: LocationAccuracy.bestForNavigation,
-      distanceFilter: type == ActivityType.cycling ? 5 : 2,
-    );
+    final distanceFilter = type == ActivityType.cycling ? 5 : 2;
+    final LocationSettings settings;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      // Android: run the stream inside a foreground service so recording
+      // survives the screen turning off and the app being backgrounded. The
+      // notification is mandatory for that and tells the rider it's live.
+      settings = AndroidSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: distanceFilter,
+        intervalDuration: const Duration(seconds: 2),
+        foregroundNotificationConfig: ForegroundNotificationConfig(
+          notificationTitle: 'Yatrix is recording your ${type.label.toLowerCase()}',
+          notificationText: 'Tap to return to your activity',
+          notificationChannelName: 'Activity tracking',
+          setOngoing: true,
+          enableWakeLock: true,
+        ),
+      );
+    } else if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      // iOS (future): background updates need the "location" background mode
+      // in Info.plist; kept isolated here with the Android branch.
+      settings = AppleSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: distanceFilter,
+        activityType: geo.ActivityType.fitness,
+        pauseLocationUpdatesAutomatically: false,
+        showBackgroundLocationIndicator: true,
+        allowBackgroundLocationUpdates: true,
+      );
+    } else {
+      settings = LocationSettings(accuracy: LocationAccuracy.bestForNavigation, distanceFilter: distanceFilter);
+    }
     return Geolocator.getPositionStream(locationSettings: settings).map(
       (p) => TrackPoint(
         latitude: p.latitude,

@@ -37,6 +37,15 @@ export const ActivityCategory = {
 export type ActivityCategory = (typeof ActivityCategory)[keyof typeof ActivityCategory]
 
 
+export const ActivityType = {
+  walking: 'walking',
+  running: 'running',
+  cycling: 'cycling'
+} as const
+
+export type ActivityType = (typeof ActivityType)[keyof typeof ActivityType]
+
+
 export const RideType = {
   road: 'road',
   mountain: 'mountain',

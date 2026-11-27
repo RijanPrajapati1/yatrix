@@ -77,7 +77,9 @@ export const ModelName = {
   Place: 'Place',
   PlaceReview: 'PlaceReview',
   PlaceSave: 'PlaceSave',
-  Feedback: 'Feedback'
+  Feedback: 'Feedback',
+  Activity: 'Activity',
+  ActivityPoint: 'ActivityPoint'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -479,6 +481,43 @@ export const FeedbackScalarFieldEnum = {
 } as const
 
 export type FeedbackScalarFieldEnum = (typeof FeedbackScalarFieldEnum)[keyof typeof FeedbackScalarFieldEnum]
+
+
+export const ActivityScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  durationSec: 'durationSec',
+  distanceKm: 'distanceKm',
+  avgSpeedKmh: 'avgSpeedKmh',
+  maxSpeedKmh: 'maxSpeedKmh',
+  avgPaceMinKm: 'avgPaceMinKm',
+  steps: 'steps',
+  calories: 'calories',
+  elevationGainM: 'elevationGainM',
+  pointCount: 'pointCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ActivityScalarFieldEnum = (typeof ActivityScalarFieldEnum)[keyof typeof ActivityScalarFieldEnum]
+
+
+export const ActivityPointScalarFieldEnum = {
+  activityId: 'activityId',
+  seq: 'seq',
+  lat: 'lat',
+  lng: 'lng',
+  altitude: 'altitude',
+  accuracy: 'accuracy',
+  speed: 'speed',
+  heading: 'heading',
+  recordedAt: 'recordedAt'
+} as const
+
+export type ActivityPointScalarFieldEnum = (typeof ActivityPointScalarFieldEnum)[keyof typeof ActivityPointScalarFieldEnum]
 
 
 export const SortOrder = {

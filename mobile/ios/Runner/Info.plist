@@ -13,6 +13,12 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+	<key>NSMotionUsageDescription</key>
+	<string>Yatrix counts your steps during walking and running activities.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Yatrix uses your location to show places to explore near you and to pin places you share.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

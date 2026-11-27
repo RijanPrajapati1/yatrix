@@ -8,6 +8,7 @@ import '../../domain/activity_type.dart';
 import '../../domain/gps_filter.dart';
 import '../../domain/track_point.dart';
 import '../../services/location_source.dart';
+import '../../services/step_counter.dart';
 
 /// Something the user may need to act on while tracking.
 enum TrackingIssue {
@@ -27,6 +28,10 @@ class TrackingState {
   final List<TrackPoint> route;
   final TrackPoint? lastFix;
   final TrackingIssue issue;
+
+  /// Whether a hardware step sensor is feeding [ActivityStats.steps]. When
+  /// false the UI shows steps as unavailable instead of a made-up number.
+  final bool stepsAvailable;
   final DateTime? startedAt;
   final DateTime? finishedAt;
 
@@ -37,6 +42,7 @@ class TrackingState {
     this.route = const [],
     this.lastFix,
     this.issue = TrackingIssue.none,
+    this.stepsAvailable = false,
     this.startedAt,
     this.finishedAt,
   });
@@ -50,6 +56,7 @@ class TrackingState {
     List<TrackPoint>? route,
     TrackPoint? lastFix,
     TrackingIssue? issue,
+    bool? stepsAvailable,
     DateTime? startedAt,
     DateTime? finishedAt,
   }) =>
@@ -60,6 +67,7 @@ class TrackingState {
         route: route ?? this.route,
         lastFix: lastFix ?? this.lastFix,
         issue: issue ?? this.issue,
+        stepsAvailable: stepsAvailable ?? this.stepsAvailable,
         startedAt: startedAt ?? this.startedAt,
         finishedAt: finishedAt ?? this.finishedAt,
       );
@@ -72,15 +80,19 @@ class TrackingController extends StateNotifier<TrackingState> {
   static const signalLostAfter = Duration(seconds: 15);
 
   final LocationSource _source;
+  final StepCounter? _steps;
   final DateTime Function() _now;
 
-  TrackingController(this._source, {DateTime Function()? now})
-      : _now = now ?? DateTime.now,
+  TrackingController(this._source, {StepCounter? steps, DateTime Function()? now})
+      // ignore: prefer_initializing_formals
+      : _steps = steps,
+        _now = now ?? DateTime.now,
         super(const TrackingState());
 
   ActivitySession? _session;
   StreamSubscription<TrackPoint>? _positions;
   StreamSubscription<bool>? _service;
+  StreamSubscription<int>? _stepSub;
   Timer? _ticker;
   DateTime? _lastAcceptedAt;
 
@@ -111,8 +123,22 @@ class TrackingController extends StateNotifier<TrackingState> {
     state = TrackingState(status: SessionStatus.active, type: type, startedAt: now);
 
     _listen(type);
+    unawaited(_startSteps());
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _refresh());
     return true;
+  }
+
+  Future<void> _startSteps() async {
+    final counter = _steps;
+    if (counter == null) return;
+    final available = await counter.start();
+    if (!mounted || !state.isTracking) {
+      await counter.stop();
+      return;
+    }
+    if (!available) return; // no sensor or no permission: steps stay null
+    state = state.copyWith(stepsAvailable: true);
+    _stepSub = counter.steps.listen(updateSteps);
   }
 
   void _listen(ActivityType type) {
@@ -219,6 +245,9 @@ class TrackingController extends StateNotifier<TrackingState> {
     _positions = null;
     _service?.cancel();
     _service = null;
+    _stepSub?.cancel();
+    _stepSub = null;
+    _steps?.stop();
   }
 
   @override
@@ -233,5 +262,5 @@ final locationSourceProvider = Provider<LocationSource>((ref) => GeolocatorLocat
 /// The single active tracking session. Not auto-disposed: leaving the
 /// tracking screen must not stop an activity.
 final trackingControllerProvider = StateNotifierProvider<TrackingController, TrackingState>((ref) {
-  return TrackingController(ref.watch(locationSourceProvider));
+  return TrackingController(ref.watch(locationSourceProvider), steps: PedometerStepCounter());
 });

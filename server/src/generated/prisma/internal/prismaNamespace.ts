@@ -423,7 +423,9 @@ export const ModelName = {
   Place: 'Place',
   PlaceReview: 'PlaceReview',
   PlaceSave: 'PlaceSave',
-  Feedback: 'Feedback'
+  Feedback: 'Feedback',
+  Activity: 'Activity',
+  ActivityPoint: 'ActivityPoint'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -439,7 +441,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userPreferences" | "session" | "refreshToken" | "passwordResetToken" | "follow" | "deviceToken" | "ride" | "rideRequest" | "post" | "postLike" | "comment" | "commentLike" | "conversation" | "conversationParticipant" | "message" | "group" | "groupMember" | "groupMessage" | "notification" | "upload" | "banner" | "adminAuditLog" | "place" | "placeReview" | "placeSave" | "feedback"
+    modelProps: "user" | "userPreferences" | "session" | "refreshToken" | "passwordResetToken" | "follow" | "deviceToken" | "ride" | "rideRequest" | "post" | "postLike" | "comment" | "commentLike" | "conversation" | "conversationParticipant" | "message" | "group" | "groupMember" | "groupMessage" | "notification" | "upload" | "banner" | "adminAuditLog" | "place" | "placeReview" | "placeSave" | "feedback" | "activity" | "activityPoint"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2441,6 +2443,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Activity: {
+      payload: Prisma.$ActivityPayload<ExtArgs>
+      fields: Prisma.ActivityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ActivityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ActivityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>
+        }
+        findFirst: {
+          args: Prisma.ActivityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ActivityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>
+        }
+        findMany: {
+          args: Prisma.ActivityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>[]
+        }
+        create: {
+          args: Prisma.ActivityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>
+        }
+        createMany: {
+          args: Prisma.ActivityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ActivityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>[]
+        }
+        delete: {
+          args: Prisma.ActivityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>
+        }
+        update: {
+          args: Prisma.ActivityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>
+        }
+        deleteMany: {
+          args: Prisma.ActivityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ActivityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ActivityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>[]
+        }
+        upsert: {
+          args: Prisma.ActivityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>
+        }
+        aggregate: {
+          args: Prisma.ActivityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateActivity>
+        }
+        groupBy: {
+          args: Prisma.ActivityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ActivityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivityCountAggregateOutputType> | number
+        }
+      }
+    }
+    ActivityPoint: {
+      payload: Prisma.$ActivityPointPayload<ExtArgs>
+      fields: Prisma.ActivityPointFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ActivityPointFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ActivityPointFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>
+        }
+        findFirst: {
+          args: Prisma.ActivityPointFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ActivityPointFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>
+        }
+        findMany: {
+          args: Prisma.ActivityPointFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>[]
+        }
+        create: {
+          args: Prisma.ActivityPointCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>
+        }
+        createMany: {
+          args: Prisma.ActivityPointCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ActivityPointCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>[]
+        }
+        delete: {
+          args: Prisma.ActivityPointDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>
+        }
+        update: {
+          args: Prisma.ActivityPointUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>
+        }
+        deleteMany: {
+          args: Prisma.ActivityPointDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ActivityPointUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ActivityPointUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>[]
+        }
+        upsert: {
+          args: Prisma.ActivityPointUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>
+        }
+        aggregate: {
+          args: Prisma.ActivityPointAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateActivityPoint>
+        }
+        groupBy: {
+          args: Prisma.ActivityPointGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivityPointGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ActivityPointCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivityPointCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2865,6 +3015,43 @@ export const FeedbackScalarFieldEnum = {
 export type FeedbackScalarFieldEnum = (typeof FeedbackScalarFieldEnum)[keyof typeof FeedbackScalarFieldEnum]
 
 
+export const ActivityScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  durationSec: 'durationSec',
+  distanceKm: 'distanceKm',
+  avgSpeedKmh: 'avgSpeedKmh',
+  maxSpeedKmh: 'maxSpeedKmh',
+  avgPaceMinKm: 'avgPaceMinKm',
+  steps: 'steps',
+  calories: 'calories',
+  elevationGainM: 'elevationGainM',
+  pointCount: 'pointCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ActivityScalarFieldEnum = (typeof ActivityScalarFieldEnum)[keyof typeof ActivityScalarFieldEnum]
+
+
+export const ActivityPointScalarFieldEnum = {
+  activityId: 'activityId',
+  seq: 'seq',
+  lat: 'lat',
+  lng: 'lng',
+  altitude: 'altitude',
+  accuracy: 'accuracy',
+  speed: 'speed',
+  heading: 'heading',
+  recordedAt: 'recordedAt'
+} as const
+
+export type ActivityPointScalarFieldEnum = (typeof ActivityPointScalarFieldEnum)[keyof typeof ActivityPointScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3183,6 +3370,20 @@ export type EnumFeedbackStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 export type ListEnumFeedbackStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeedbackStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'ActivityType'
+ */
+export type EnumActivityTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActivityType'>
+    
+
+
+/**
+ * Reference to a field of type 'ActivityType[]'
+ */
+export type ListEnumActivityTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActivityType[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -3361,6 +3562,8 @@ export type GlobalOmitConfig = {
   placeReview?: Prisma.PlaceReviewOmit
   placeSave?: Prisma.PlaceSaveOmit
   feedback?: Prisma.FeedbackOmit
+  activity?: Prisma.ActivityOmit
+  activityPoint?: Prisma.ActivityPointOmit
 }
 
 /* Types for Logging */

@@ -6,6 +6,7 @@ import 'package:yatrix/features/strava/domain/activity_type.dart';
 import 'package:yatrix/features/strava/domain/track_point.dart';
 import 'package:yatrix/features/strava/presentation/providers/tracking_controller.dart';
 import 'package:yatrix/features/strava/services/location_source.dart';
+import 'package:yatrix/features/strava/services/step_counter.dart';
 
 class FakeSource implements LocationSource {
   LocationReadiness readiness = LocationReadiness.ready;
@@ -27,6 +28,20 @@ class FakeSource implements LocationSource {
   Future<void> openLocationSettings() async {}
   @override
   Future<void> openAppSettings() async {}
+}
+
+class FakeSteps implements StepCounter {
+  FakeSteps({this.available = true});
+  final bool available;
+  final controller = StreamController<int>.broadcast();
+  bool stopped = false;
+
+  @override
+  Future<bool> start() async => available;
+  @override
+  Stream<int> get steps => controller.stream;
+  @override
+  Future<void> stop() async => stopped = true;
 }
 
 void main() {
@@ -115,5 +130,37 @@ void main() {
     controller.reset();
     expect(await controller.start(ActivityType.cycling), isTrue);
     expect(controller.state.type, ActivityType.cycling);
+  });
+
+  group('steps', () {
+    test('come from the sensor and are flagged available', () async {
+      final steps = FakeSteps();
+      final c = TrackingController(source, steps: steps, now: () => clock);
+      addTearDown(c.dispose);
+      await c.start(ActivityType.walking);
+      await Future<void>.delayed(Duration.zero);
+      steps.controller.add(42);
+      await Future<void>.delayed(Duration.zero);
+      expect(c.state.stepsAvailable, isTrue);
+      expect(c.state.stats.steps, 42);
+    });
+
+    test('stay null (never faked) when the device has no sensor', () async {
+      final c = TrackingController(source, steps: FakeSteps(available: false), now: () => clock);
+      addTearDown(c.dispose);
+      await c.start(ActivityType.walking);
+      await Future<void>.delayed(Duration.zero);
+      expect(c.state.stepsAvailable, isFalse);
+      expect(c.state.stats.steps, isNull);
+    });
+
+    test('sensor is released when the activity finishes', () async {
+      final steps = FakeSteps();
+      final c = TrackingController(source, steps: steps, now: () => clock);
+      addTearDown(c.dispose);
+      await c.start(ActivityType.walking);
+      c.finish();
+      expect(steps.stopped, isTrue);
+    });
   });
 }
