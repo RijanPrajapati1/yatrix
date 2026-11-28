@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,8 +37,8 @@ void main() {
     await tester.pumpWidget(_host(_list(const AsyncLoading(), seen: seen)));
     await tester.pump();
 
-    expect(find.byType(Skeletonizer), findsOneWidget);
-    expect(tester.widget<Skeletonizer>(find.byType(Skeletonizer)).enabled, isTrue);
+    expect(find.byType(SkeletonizerScope), findsOneWidget);
+    expect(tester.widget<SkeletonizerScope>(find.byType(SkeletonizerScope)).enabled, isTrue);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     // Five distinct placeholder ids, so rows that key on id never collide.
     expect(seen.toSet(), {'skeleton-0', 'skeleton-1', 'skeleton-2', 'skeleton-3', 'skeleton-4'});
@@ -49,7 +48,7 @@ void main() {
     await tester.pumpWidget(_host(_list(const AsyncData(['a', 'b']), header: const Text('HEADER'))));
     await tester.pump();
 
-    expect(find.byType(Skeletonizer), findsNothing);
+    expect(find.byType(SkeletonizerScope), findsNothing);
     expect(find.text('a'), findsOneWidget);
     expect(find.text('b'), findsOneWidget);
     final header = tester.getTopLeft(find.text('HEADER')).dy;
