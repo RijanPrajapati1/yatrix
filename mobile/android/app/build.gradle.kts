@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "yatrix.mobile.com"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
