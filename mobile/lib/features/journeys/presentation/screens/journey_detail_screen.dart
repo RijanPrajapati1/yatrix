@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_map/flutter_map.dart' show MapController;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -23,6 +24,7 @@ import '../providers/journey_providers.dart';
 import '../providers/journey_tracker.dart';
 import '../widgets/journey_form_sheet.dart';
 import '../widgets/journey_stop_card.dart';
+import '../widgets/text_prompt_dialog.dart';
 
 /// Thins a long route for drawing. A journey can hold tens of thousands of
 /// points; the map only needs a shape. Always keeps the first and last point.
@@ -49,13 +51,48 @@ class JourneyDetailScreen extends ConsumerStatefulWidget {
 
 class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
   Timer? _routeRefresh;
+  final _mapController = MapController();
+
+  /// Where the phone is when the rider taps "my location" and no recording is
+  /// running (while recording, the tracker's latest fix is used instead).
+  LatLng? _me;
+  bool _locating = false;
 
   String get _id => widget.journeyId;
 
   @override
   void dispose() {
     _routeRefresh?.cancel();
+    _mapController.dispose();
     super.dispose();
+  }
+
+  /// Shows and centres the map on the rider's current position.
+  Future<void> _locateMe() async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    try {
+      final tracker = ref.read(journeyTrackerProvider);
+      final fix = tracker.tracking && tracker.journeyId == _id ? tracker.lastFix : null;
+      LatLng? here = fix == null ? null : LatLng(fix.latitude, fix.longitude);
+      if (here == null) {
+        final location = await ref.read(locationServiceProvider).current();
+        if (location.isApproximate) {
+          _toast('Turn on location to see where you are');
+          return;
+        }
+        here = LatLng(location.point.latitude, location.point.longitude);
+      }
+      if (!mounted) return;
+      setState(() => _me = here);
+      try {
+        _mapController.move(here, 16);
+      } catch (_) {
+        // The map isn't on screen yet; the marker still appears.
+      }
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
   }
 
   void _refreshAll() {
@@ -166,38 +203,9 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
     return LatLng(location.point.latitude, location.point.longitude);
   }
 
-  Future<String?> _askText({required String title, required String hint, bool multiline = false, bool required = true, String? initial}) {
-    final controller = TextEditingController(text: initial);
-    return showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLines: multiline ? 5 : 1,
-          maxLength: multiline ? 4000 : 200,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(hintText: hint),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () {
-              final text = controller.text.trim();
-              if (required && text.isEmpty) return;
-              Navigator.pop(context, text);
-            },
-            child: const Text('Add'),
-          ),
-        ],
-      ),
-    ).whenComplete(controller.dispose);
-  }
-
   Future<void> _addNote() async {
-    final text = await _askText(title: 'Add a note', hint: 'What is happening?', multiline: true);
-    if (text == null) return;
+    final text = await showTextPrompt(context, title: 'Add a note', hint: 'What is happening?', multiline: true, requiredField: 'A note');
+    if (text == null || !mounted) return;
     final here = await _here();
     await (await _repo()).addStop(journeyId: _id, kind: StopKind.note, text: text, lat: here?.latitude, lng: here?.longitude);
     _refreshAll();
@@ -209,8 +217,9 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
       _toast('Turn on location to mark where you are');
       return;
     }
-    final name = await _askText(title: 'Mark this place', hint: 'Name of the place');
-    if (name == null) return;
+    if (!mounted) return;
+    final name = await showTextPrompt(context, title: 'Mark this place', hint: 'Name of the place', requiredField: 'A place name');
+    if (name == null || !mounted) return;
     await (await _repo()).addStop(journeyId: _id, kind: StopKind.place, placeName: name, lat: here.latitude, lng: here.longitude);
     _refreshAll();
   }
@@ -229,7 +238,8 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
     try {
       final picked = await ImagePicker().pickImage(source: source, maxWidth: 1600, imageQuality: 85);
       if (picked == null) return;
-      final caption = await _askText(title: 'Add a caption', hint: 'Optional', required: false);
+      if (!mounted) return;
+      final caption = await showTextPrompt(context, title: 'Add a caption', hint: 'Optional', required: false);
       if (caption == null) return; // cancelled
       final path = await JourneyPhotoStore().save(picked);
       final here = await _here();
@@ -336,13 +346,32 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
           ),
         SizedBox(
           height: 260,
-          child: RouteMap(
-            route: route,
-            pins: pins,
-            current: isTracking ? tracker.lastFix : null,
-            follow: false,
-            key: ValueKey('map-${route.length}-${pins.length}'),
-          ),
+          child: Stack(children: [
+            Positioned.fill(
+              child: RouteMap(
+                route: route,
+                pins: pins,
+                controller: _mapController,
+                // Live position while recording, else wherever "my location" found the phone.
+                current: isTracking
+                    ? tracker.lastFix
+                    : (_me == null ? null : TrackPoint(latitude: _me!.latitude, longitude: _me!.longitude, timestamp: DateTime.now())),
+                follow: isTracking,
+              ),
+            ),
+            Positioned(
+              right: 12,
+              top: 12,
+              child: FloatingActionButton.small(
+                heroTag: 'journey-my-location',
+                tooltip: 'My location',
+                onPressed: _locateMe,
+                child: _locating
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.my_location),
+              ),
+            ),
+          ]),
         ),
         Padding(
           padding: const EdgeInsets.all(AppDimensions.spaceMd),
@@ -376,7 +405,9 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
               const SizedBox(height: AppDimensions.spaceXs),
               Text(
                 isTracking
-                    ? 'Recording in the background with low battery use.'
+                    ? (tracker.lastFix == null
+                        ? 'Getting your location… this can take a moment outdoors.'
+                        : 'Recording in the background with low battery use.')
                     : 'Route recording is off. Turn it on to map where you go.',
                 style: theme.textTheme.bodySmall,
               ),
@@ -431,6 +462,7 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
         TrackingIssue.permissionDeniedForever => 'Location permission is blocked. Enable it in app settings.',
         TrackingIssue.gpsDisabled => 'GPS is off. Turn on location to keep recording.',
         TrackingIssue.unavailable => 'Location is not available on this device. Use an Android or iOS phone to record a route.',
+        TrackingIssue.signalLost => 'Weak GPS signal. Move to an open area; recording continues.',
         _ => 'Weak GPS signal.',
       };
 }

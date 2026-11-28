@@ -1,4 +1,5 @@
 import '../../pulse/domain/activity_record.dart' show SyncStatus;
+import 'package:skeletonizer/skeletonizer.dart' show BoneMock;
 
 export '../../pulse/domain/activity_record.dart' show SyncStatus;
 
@@ -55,6 +56,16 @@ class Journey {
     this.lastError,
     this.hasLocalPoints = true,
   });
+
+  /// Placeholder shown while journeys load (see `AsyncListView`).
+  factory Journey.skeleton({String id = 'skeleton'}) => Journey(
+        id: id,
+        title: BoneMock.title,
+        startDate: DateTime(2030),
+        endDate: DateTime(2030, 1, 3),
+        distanceKm: 42,
+        stopCount: 5,
+      );
 
   bool get isOpen => endDate == null;
 

@@ -9,14 +9,14 @@ import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../shared/layouts/app_scaffold.dart';
 import '../../../../shared/widgets/app_avatar.dart';
-import '../../../../shared/widgets/app_error_widget.dart';
 import '../../../../shared/widgets/empty_state.dart';
-import '../../../../shared/widgets/loading_widget.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../providers/community_providers.dart';
 import '../widgets/community_action_helpers.dart';
 import '../widgets/community_post_card.dart';
 import '../widgets/post_composer_sheet.dart';
+import '../../../../shared/widgets/async_list_view.dart';
+import '../../domain/entities/community_post.dart';
 
 class CommunityScreen extends ConsumerWidget {
   const CommunityScreen({super.key});
@@ -41,52 +41,39 @@ class CommunityScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: postsAsync.when(
-        loading: () => const LoadingWidget(),
-        error: (e, st) => AppErrorWidget(message: e.toString(), onRetry: () => ref.invalidate(communityPostsProvider)),
-        data: (posts) {
-          if (posts.isEmpty) {
-            return EmptyState(
-              icon: Icons.groups_outlined,
-              title: 'No posts yet',
-              message: 'Ride recaps and trail updates from the community will show up here.',
-              actionLabel: 'Write the first post',
-              onAction: () => showPostComposerSheet(context),
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: () async => ref.invalidate(communityPostsProvider),
-            child: SafeArea(
-              child: ListView.separated(
-                padding: const EdgeInsets.all(AppDimensions.spaceMd),
-                itemCount: posts.length + 1,
-                separatorBuilder: (_, _) => const SizedBox(height: AppDimensions.spaceSm),
-                itemBuilder: (context, index) {
-                  if (index == 0) return const _ComposerPrompt();
-                  final post = posts[index - 1];
-                  return CommunityPostCard(
-                    post: post,
-                    onTap: () => context.push(RouteNames.communityPostPath(post.id)),
-                    onComment: () => context.push(RouteNames.communityPostPath(post.id)),
-                    onLike: () => runCommunityAction(
-                      context,
-                      () => actions.toggleLike(post.id, isCurrentlyLiked: post.isLiked),
-                    ),
-                    onAuthorTap: () => context.push(RouteNames.userProfilePath(post.userId)),
-                    onShare: () => copyPostToClipboard(context, post),
-                    onEdit: post.isMine ? () => showPostComposerSheet(context, post: post) : null,
-                    onDelete: post.isMine
-                        ? () async {
-                            if (!await confirmCommunityDelete(context, what: 'post')) return;
-                            if (context.mounted) await runCommunityAction(context, () => actions.deletePost(post.id));
-                          }
-                        : null,
-                  );
-                },
-              ),
+      body: SafeArea(
+        child: AsyncListView<CommunityPost>(
+          value: postsAsync,
+          skeletonItem: (i) => CommunityPost.skeleton(id: 'skeleton-$i'),
+          header: const _ComposerPrompt(),
+          itemBuilder: (context, post) => CommunityPostCard(
+            post: post,
+            onTap: () => context.push(RouteNames.communityPostPath(post.id)),
+            onComment: () => context.push(RouteNames.communityPostPath(post.id)),
+            onLike: () => runCommunityAction(
+              context,
+              () => actions.toggleLike(post.id, isCurrentlyLiked: post.isLiked),
             ),
-          );
-        },
+            onAuthorTap: () => context.push(RouteNames.userProfilePath(post.userId)),
+            onShare: () => copyPostToClipboard(context, post),
+            onEdit: post.isMine ? () => showPostComposerSheet(context, post: post) : null,
+            onDelete: post.isMine
+                ? () async {
+                    if (!await confirmCommunityDelete(context, what: 'post')) return;
+                    if (context.mounted) await runCommunityAction(context, () => actions.deletePost(post.id));
+                  }
+                : null,
+          ),
+          empty: EmptyState(
+            icon: Icons.groups_outlined,
+            title: 'No posts yet',
+            message: 'Ride recaps and trail updates from the community will show up here.',
+            actionLabel: 'Write the first post',
+            onAction: () => showPostComposerSheet(context),
+          ),
+          onRetry: () => ref.invalidate(communityPostsProvider),
+          onRefresh: () async => ref.invalidate(communityPostsProvider),
+        ),
       ),
     );
   }

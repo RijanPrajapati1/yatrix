@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'app/providers/app_providers.dart';
 import 'core/config/app_config.dart';
+import 'core/config/dev_server_discovery.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +19,11 @@ void main() async {
     await Firebase.initializeApp();
   }
   final sharedPreferences = await SharedPreferences.getInstance();
+  // Debug builds on Android find the local server by themselves, so it doesn't
+  // matter whether the app was started with --dart-define or not.
+  if (kDebugMode && !kIsWeb && defaultTargetPlatform == TargetPlatform.android && !AppConfig.hasExplicitBaseUrl) {
+    await DevServerDiscovery.apply(sharedPreferences);
+  }
 
   runApp(
     ProviderScope(

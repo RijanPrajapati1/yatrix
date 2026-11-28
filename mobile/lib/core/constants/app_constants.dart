@@ -1,8 +1,8 @@
 class AppConstants {
   AppConstants._();
 
-  static const String appName = 'Yatrix';
-  static const String appTagline = 'Ride together. Discover more.';
+  static const String appName = 'YatriX';
+  static const String appTagline = 'Move together. Discover more.';
 
   static const String onboardingCompleteKey = 'onboarding_complete';
   /// v2: reset once so every install starts in light mode; later choices in

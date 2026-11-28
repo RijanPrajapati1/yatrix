@@ -7,12 +7,11 @@ import '../../../../core/enums/notification_type.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/layouts/app_scaffold.dart';
 import '../../../../shared/widgets/app_app_bar.dart';
-import '../../../../shared/widgets/app_error_widget.dart';
 import '../../../../shared/widgets/empty_state.dart';
-import '../../../../shared/widgets/loading_widget.dart';
 import '../../../../shared/widgets/notification_tile.dart';
 import '../../domain/entities/notification_item.dart';
 import '../providers/notification_providers.dart';
+import '../../../../shared/widgets/async_list_view.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -67,48 +66,37 @@ class NotificationsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: notificationsAsync.when(
-        loading: () => const LoadingWidget(),
-        error: (e, st) => AppErrorWidget(message: e.toString(), onRetry: () => ref.invalidate(notificationsProvider)),
-        data: (feed) {
-          final notifications = feed.items;
-          if (notifications.isEmpty) {
-            return const EmptyState(
-              icon: Icons.notifications_none,
-              title: 'You\'re all caught up',
-              message: 'New activity about your rides will show up here.',
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: () async => ref.invalidate(notificationsProvider),
-            child: ListView.separated(
-              itemCount: notifications.length,
-              separatorBuilder: (_, _) => const Divider(height: 1, indent: 76),
-              itemBuilder: (context, index) {
-                final notification = notifications[index];
-                return Dismissible(
-                  key: ValueKey(notification.id),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    color: Theme.of(context).colorScheme.error,
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onError),
-                  ),
-                  onDismissed: (_) => run(() => actions.delete(notification.id)),
-                  child: NotificationTile(
-                    notification: notification,
-                    onTap: () {
-                      if (!notification.isRead) run(() => actions.markAsRead(notification.id));
-                      final route = routeFor(notification);
-                      if (route != null) context.push(route);
-                    },
-                  ),
-                );
-              },
-            ),
-          );
-        },
+      body: AsyncListView<NotificationItem>(
+        value: notificationsAsync.whenData((feed) => feed.items),
+        skeletonItem: (i) => NotificationItem.skeleton(id: 'skeleton-$i'),
+        padding: EdgeInsets.zero,
+        separatorBuilder: (_, _) => const Divider(height: 1, indent: 76),
+        itemBuilder: (context, notification) => Dismissible(
+          key: ValueKey(notification.id),
+          direction: DismissDirection.endToStart,
+          background: Container(
+            color: Theme.of(context).colorScheme.error,
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onError),
+          ),
+          onDismissed: (_) => run(() => actions.delete(notification.id)),
+          child: NotificationTile(
+            notification: notification,
+            onTap: () {
+              if (!notification.isRead) run(() => actions.markAsRead(notification.id));
+              final route = routeFor(notification);
+              if (route != null) context.push(route);
+            },
+          ),
+        ),
+        empty: const EmptyState(
+          icon: Icons.notifications_none,
+          title: 'You\'re all caught up',
+          message: 'New activity about your rides will show up here.',
+        ),
+        onRetry: () => ref.invalidate(notificationsProvider),
+        onRefresh: () async => ref.invalidate(notificationsProvider),
       ),
     );
   }

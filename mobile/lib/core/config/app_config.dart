@@ -12,6 +12,17 @@ class AppConfig {
 
   static const String _baseUrlOverride = String.fromEnvironment('API_BASE_URL');
 
+  /// Whether `--dart-define=API_BASE_URL` was given. When it was, nothing is discovered.
+  static bool get hasExplicitBaseUrl => _baseUrlOverride.isNotEmpty;
+
+  static String? _discoveredBaseUrl;
+
+  /// Debug only: use the dev server that `DevServerDiscovery` found.
+  static void useDiscoveredServer(String baseUrl) => _discoveredBaseUrl = baseUrl;
+
+  @visibleForTesting
+  static void resetDiscoveredServer() => _discoveredBaseUrl = null;
+
   /// The deployed API, used by release builds.
   static const String _productionBaseUrl = 'https://yatrix-api.onrender.com/api/v1';
 
@@ -24,6 +35,7 @@ class AppConfig {
   static String get apiBaseUrl {
     if (_baseUrlOverride.isNotEmpty) return _baseUrlOverride;
     if (kReleaseMode) return _productionBaseUrl;
+    if (_discoveredBaseUrl != null) return _discoveredBaseUrl!;
     final isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     return isAndroid ? 'http://10.0.2.2:4000/api/v1' : 'http://localhost:4000/api/v1';
   }

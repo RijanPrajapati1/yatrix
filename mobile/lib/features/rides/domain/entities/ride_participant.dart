@@ -1,3 +1,5 @@
+import 'package:skeletonizer/skeletonizer.dart' show BoneMock;
+
 import '../../../../core/enums/ride_enums.dart';
 
 class RideParticipant {
@@ -18,4 +20,14 @@ class RideParticipant {
     required this.status,
     required this.joinedAt,
   });
+
+  /// Placeholder shown while participants load (see `AsyncListView`).
+  factory RideParticipant.skeleton({String id = 'skeleton'}) => RideParticipant(
+        id: id,
+        userId: '',
+        name: BoneMock.name,
+        avatarUrl: '',
+        status: RideJoinStatus.approved,
+        joinedAt: DateTime(2030),
+      );
 }

@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../shared/widgets/app_app_bar.dart';
+import '../../../../shared/widgets/async_list_view.dart';
 import '../../../../shared/widgets/empty_state.dart';
-import '../../../../shared/widgets/loading_widget.dart';
 import '../../../pulse/presentation/providers/pulse_providers.dart';
 import '../../domain/journey.dart';
 import '../providers/journey_providers.dart';
@@ -48,29 +48,23 @@ class JourneysScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: const Text('New journey'),
       ),
-      body: journeys.when(
-        loading: () => const LoadingWidget(),
-        // Same friendly empty state when storage can't be read (e.g. a browser).
-        error: (_, _) => const _EmptyJourneys(),
-        data: (items) {
-          if (items.isEmpty) return const _EmptyJourneys();
-          return RefreshIndicator(
-            onRefresh: () async {
-              await ref.read(syncControllerProvider.notifier).sync();
-              ref.invalidate(journeyListProvider);
-            },
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(AppDimensions.spaceMd, AppDimensions.spaceMd, AppDimensions.spaceMd, 96),
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppDimensions.spaceSm),
-              itemBuilder: (context, i) => _JourneyCard(
-                journey: items[i],
-                recording: tracker.tracking && tracker.journeyId == items[i].id,
-              ),
-            ),
-          );
+      body: AsyncListView<Journey>(
+        // Storage that cannot be read (e.g. in a browser) shows the same friendly
+        // empty state instead of an error.
+        value: journeys.hasError ? const AsyncData(<Journey>[]) : journeys,
+        skeletonItem: (i) => Journey.skeleton(id: 'skeleton-$i'),
+        padding: const EdgeInsets.fromLTRB(AppDimensions.spaceMd, AppDimensions.spaceMd, AppDimensions.spaceMd, 96),
+        itemBuilder: (context, journey) => _JourneyCard(
+          journey: journey,
+          recording: tracker.tracking && tracker.journeyId == journey.id,
+        ),
+        empty: const _EmptyJourneys(),
+        onRetry: () => ref.invalidate(journeyListProvider),
+        onRefresh: () async {
+          await ref.read(syncControllerProvider.notifier).sync();
+          ref.invalidate(journeyListProvider);
         },
-      ),
+      )
     );
   }
 }

@@ -1,18 +1,34 @@
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yatrix/features/journeys/domain/journey.dart';
 import 'package:yatrix/features/journeys/presentation/providers/journey_providers.dart';
+import 'package:yatrix/features/journeys/presentation/providers/journey_tracker.dart';
 import 'package:yatrix/features/journeys/presentation/screens/journey_detail_screen.dart';
 import 'package:yatrix/features/journeys/presentation/screens/journeys_screen.dart';
 import 'package:yatrix/features/pulse/domain/track_point.dart';
 import 'package:yatrix/features/pulse/presentation/providers/pulse_providers.dart';
 import 'package:yatrix/features/pulse/services/activity_sync_service.dart';
+import 'package:yatrix/features/pulse/services/location_source.dart';
 
 class _NoopSync extends SyncController {
   _NoopSync(super.ref);
   @override
   Future<SyncResult> sync() async => const SyncResult();
+}
+
+/// A tracker that is already recording [journeyId], with no GPS plugin needed.
+class _RecordingTracker extends JourneyTracker {
+  _RecordingTracker(String journeyId, {TrackPoint? lastFix})
+      : super(_NoSource(), () => throw UnimplementedError()) {
+    state = JourneyTrackingState(journeyId: journeyId, tracking: true, lastFix: lastFix, pointCount: lastFix == null ? 0 : 1);
+  }
+}
+
+class _NoSource implements LocationSource {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 List<Override> _base() => [
@@ -104,6 +120,49 @@ void main() {
       expect(find.text('Photo'), findsOneWidget);
       expect(find.text('Place'), findsWidgets);
       expect(find.text('End journey'), findsOneWidget);
+    });
+
+    testWidgets('while recording, shows where you are on the map and follows it', (tester) async {
+      tester.view.physicalSize = const Size(900, 3200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final here = TrackPoint(latitude: 28.0, longitude: 84.0, timestamp: DateTime.utc(2026, 3, 3));
+      await tester.pumpWidget(_app(const JourneyDetailScreen(journeyId: 'j1'), [
+        ...detail(),
+        journeyTrackerProvider.overrideWith((ref) => _RecordingTracker('j1', lastFix: here)),
+      ]));
+      await tester.pumpAndSettle();
+
+      final markers = tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers;
+      expect(markers.map((m) => m.point.latitude), contains(28.0));
+      expect(find.text('Pause route recording'), findsOneWidget);
+      expect(find.text('Recording in the background with low battery use.'), findsOneWidget);
+      expect(find.byTooltip('My location'), findsOneWidget);
+    });
+
+    testWidgets('while waiting for the first GPS fix, says so instead of looking idle', (tester) async {
+      tester.view.physicalSize = const Size(900, 3200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(const JourneyDetailScreen(journeyId: 'j1'), [
+        ...detail(),
+        journeyTrackerProvider.overrideWith((ref) => _RecordingTracker('j1')),
+      ]));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Getting your location'), findsOneWidget);
+    });
+
+    testWidgets('the map is not rebuilt (and re-framed) every time the route changes', (tester) async {
+      tester.view.physicalSize = const Size(900, 3200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(const JourneyDetailScreen(journeyId: 'j1'), detail()));
+      await tester.pumpAndSettle();
+      final before = tester.state(find.byType(FlutterMap));
+      final container = ProviderScope.containerOf(tester.element(find.byType(JourneyDetailScreen)));
+      container.invalidate(journeyRouteProvider('j1'));
+      await tester.pumpAndSettle();
+      expect(identical(tester.state(find.byType(FlutterMap)), before), isTrue);
     });
 
     testWidgets('a journey with no stops invites the first one', (tester) async {

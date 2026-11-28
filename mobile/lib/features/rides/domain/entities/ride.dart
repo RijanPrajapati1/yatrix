@@ -1,4 +1,5 @@
 import '../../../../core/enums/ride_enums.dart';
+import 'package:skeletonizer/skeletonizer.dart' show BoneMock;
 
 /// The signed-in rider's own join request on a ride (`myRequest` in the API).
 class MyRideRequest {
@@ -65,6 +66,25 @@ class Ride {
     this.joinStatus = RideJoinStatus.none,
     this.myRequest,
   });
+
+  /// Placeholder shown while rides load (see `AsyncListView`).
+  factory Ride.skeleton({String id = 'skeleton'}) => Ride(
+        id: id,
+        title: BoneMock.title,
+        description: BoneMock.paragraph,
+        date: DateTime(2030),
+        meetingPoint: BoneMock.address,
+        rideType: RideType.road,
+        difficulty: RideDifficulty.easy,
+        distanceKm: 25,
+        durationMinutes: 120,
+        organizerId: '',
+        organizerName: BoneMock.name,
+        organizerAvatarUrl: '',
+        imageUrl: '',
+        participantCount: 3,
+        maxParticipants: 10,
+      );
 
   bool get isFull => participantCount >= maxParticipants;
 
