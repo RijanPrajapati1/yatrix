@@ -24,6 +24,7 @@ import '../providers/journey_providers.dart';
 import '../providers/journey_tracker.dart';
 import '../widgets/journey_form_sheet.dart';
 import '../widgets/journey_stop_card.dart';
+import '../widgets/text_prompt_dialog.dart';
 
 /// Thins a long route for drawing. A journey can hold tens of thousands of
 /// points; the map only needs a shape. Always keeps the first and last point.
@@ -202,38 +203,9 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
     return LatLng(location.point.latitude, location.point.longitude);
   }
 
-  Future<String?> _askText({required String title, required String hint, bool multiline = false, bool required = true, String? initial}) {
-    final controller = TextEditingController(text: initial);
-    return showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLines: multiline ? 5 : 1,
-          maxLength: multiline ? 4000 : 200,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(hintText: hint),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () {
-              final text = controller.text.trim();
-              if (required && text.isEmpty) return;
-              Navigator.pop(context, text);
-            },
-            child: const Text('Add'),
-          ),
-        ],
-      ),
-    ).whenComplete(controller.dispose);
-  }
-
   Future<void> _addNote() async {
-    final text = await _askText(title: 'Add a note', hint: 'What is happening?', multiline: true);
-    if (text == null) return;
+    final text = await showTextPrompt(context, title: 'Add a note', hint: 'What is happening?', multiline: true, requiredField: 'A note');
+    if (text == null || !mounted) return;
     final here = await _here();
     await (await _repo()).addStop(journeyId: _id, kind: StopKind.note, text: text, lat: here?.latitude, lng: here?.longitude);
     _refreshAll();
@@ -245,8 +217,9 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
       _toast('Turn on location to mark where you are');
       return;
     }
-    final name = await _askText(title: 'Mark this place', hint: 'Name of the place');
-    if (name == null) return;
+    if (!mounted) return;
+    final name = await showTextPrompt(context, title: 'Mark this place', hint: 'Name of the place', requiredField: 'A place name');
+    if (name == null || !mounted) return;
     await (await _repo()).addStop(journeyId: _id, kind: StopKind.place, placeName: name, lat: here.latitude, lng: here.longitude);
     _refreshAll();
   }
@@ -265,7 +238,8 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
     try {
       final picked = await ImagePicker().pickImage(source: source, maxWidth: 1600, imageQuality: 85);
       if (picked == null) return;
-      final caption = await _askText(title: 'Add a caption', hint: 'Optional', required: false);
+      if (!mounted) return;
+      final caption = await showTextPrompt(context, title: 'Add a caption', hint: 'Optional', required: false);
       if (caption == null) return; // cancelled
       final path = await JourneyPhotoStore().save(picked);
       final here = await _here();

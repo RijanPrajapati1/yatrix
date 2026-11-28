@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../app/theme/app_colors_ext.dart';
 import '../../app/theme/app_dimensions.dart';
 import 'app_error_widget.dart';
 
@@ -70,6 +71,13 @@ class AsyncListView<T> extends StatelessWidget {
     return value.when(
       loading: () => Skeletonizer(
         enabled: true,
+        // Themed here, not through an app-wide SkeletonizerConfig: an inherited
+        // config above the Navigator crashed with "_dependents.isEmpty" when
+        // dialogs opened and closed.
+        effect: ShimmerEffect(
+          baseColor: context.appColors.divider,
+          highlightColor: context.appColors.surfaceAlt,
+        ),
         child: ListView.separated(
           padding: padding,
           physics: const NeverScrollableScrollPhysics(),
