@@ -3,15 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
-import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/enums/ride_enums.dart';
 import '../../../../core/errors/app_exception.dart';
-import '../../../../shared/widgets/app_error_widget.dart';
 import '../../../../shared/widgets/empty_state.dart';
-import '../../../../shared/widgets/loading_widget.dart';
 import '../../domain/entities/ride_request.dart';
 import '../providers/ride_request_providers.dart';
 import '../widgets/ride_request_tile.dart';
+import '../../../../shared/widgets/async_list_view.dart';
 
 class RideRequestsScreen extends ConsumerWidget {
   final String rideId;
@@ -68,41 +66,27 @@ class _RequestsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final requestsAsync = ref.watch(rideRequestsForRideProvider(rideId));
 
-    return requestsAsync.when(
-      loading: () => const LoadingWidget(),
-      error: (e, st) => AppErrorWidget(
-        message: e.toString(),
-        onRetry: () => ref.invalidate(rideRequestsForRideProvider(rideId)),
+    return AsyncListView<RideRequest>(
+      value: requestsAsync.whenData((all) => all.where((r) => r.status == status).toList()),
+      skeletonItem: (i) => RideRequest.skeleton(id: 'skeleton-$i'),
+      itemBuilder: (context, request) => RideRequestTile(
+        request: request,
+        onViewProfile: () => context.push(RouteNames.userProfilePath(request.userId)),
+        onApprove: () => _run(
+          context,
+          () => ref.read(rideRequestActionsControllerProvider).approve(request.id, rideId: rideId),
+        ),
+        onDecline: () => _decline(context, ref, request),
       ),
-      data: (requests) {
-        final filtered = requests.where((r) => r.status == status).toList();
-        if (filtered.isEmpty) {
-          return EmptyState(
-            icon: Icons.inbox_outlined,
-            title: 'No ${status.label.toLowerCase()} requests',
-            message: 'Requests to join your rides will show up here.',
-          );
-        }
-        return RefreshIndicator(
-          onRefresh: () => ref.refresh(rideRequestsForRideProvider(rideId).future),
-          child: ListView.separated(
-            padding: const EdgeInsets.all(AppDimensions.spaceMd),
-            itemCount: filtered.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppDimensions.spaceSm),
-            itemBuilder: (context, index) {
-              final RideRequest request = filtered[index];
-              return RideRequestTile(
-                request: request,
-                onViewProfile: () => context.push(RouteNames.userProfilePath(request.userId)),
-                onApprove: () => _run(
-                  context,
-                  () => ref.read(rideRequestActionsControllerProvider).approve(request.id, rideId: rideId),
-                ),
-                onDecline: () => _decline(context, ref, request),
-              );
-            },
-          ),
-        );
+      empty: EmptyState(
+        icon: Icons.inbox_outlined,
+        title: 'No ${status.label.toLowerCase()} requests',
+        message: 'Requests to join your rides will show up here.',
+      ),
+      onRetry: () => ref.invalidate(rideRequestsForRideProvider(rideId)),
+      onRefresh: () async {
+        ref.invalidate(rideRequestsForRideProvider(rideId));
+        await ref.read(rideRequestsForRideProvider(rideId).future);
       },
     );
   }

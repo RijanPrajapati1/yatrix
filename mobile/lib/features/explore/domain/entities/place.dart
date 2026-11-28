@@ -1,6 +1,7 @@
 import '../../../../core/enums/dashboard_category.dart';
 import '../../../../core/enums/place_category.dart';
 import '../../../../core/utils/geo.dart';
+import 'package:skeletonizer/skeletonizer.dart' show BoneMock;
 
 /// The viewer's own rating of a place, if they reviewed it.
 class MyPlaceReview {
@@ -74,6 +75,23 @@ class Place {
     this.myReview,
     required this.createdAt,
   });
+
+  /// Placeholder shown while places load (see `AsyncListView`).
+  factory Place.skeleton({String id = 'skeleton'}) => Place(
+        id: id,
+        name: BoneMock.title,
+        description: BoneMock.paragraph,
+        category: PlaceCategory.other,
+        latitude: 0,
+        longitude: 0,
+        locationName: BoneMock.address,
+        photos: const [],
+        activities: const [],
+        authorId: '',
+        authorName: BoneMock.name,
+        authorAvatarUrl: '',
+        createdAt: DateTime(2030),
+      );
 
   GeoPoint get point => GeoPoint(latitude, longitude);
 

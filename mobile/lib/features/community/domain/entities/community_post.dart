@@ -1,3 +1,5 @@
+import 'package:skeletonizer/skeletonizer.dart' show BoneMock;
+
 class CommunityPost {
   final String id;
   final String userId;
@@ -26,6 +28,18 @@ class CommunityPost {
     this.isLiked = false,
     this.isMine = false,
   });
+
+  /// Placeholder shown while the feed loads (see `AsyncListView`).
+  factory CommunityPost.skeleton({String id = 'skeleton'}) => CommunityPost(
+        id: id,
+        userId: '',
+        userName: BoneMock.name,
+        userAvatarUrl: '',
+        time: DateTime(2030),
+        text: BoneMock.paragraph,
+        likeCount: 12,
+        commentCount: 4,
+      );
 
   CommunityPost copyWith({
     int? likeCount,

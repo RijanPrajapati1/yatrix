@@ -1,4 +1,5 @@
 import '../../../../core/enums/notification_type.dart';
+import 'package:skeletonizer/skeletonizer.dart' show BoneMock;
 
 /// What a notification points at, so tapping it can open the right screen.
 enum NotificationEntityType { ride, rideRequest, post, comment, user, conversation, group, place }
@@ -29,6 +30,15 @@ class NotificationItem {
     this.entityType,
     this.entityId,
   });
+
+  /// Placeholder shown while notifications load (see `AsyncListView`).
+  factory NotificationItem.skeleton({String id = 'skeleton'}) => NotificationItem(
+        id: id,
+        type: NotificationType.values.first,
+        title: BoneMock.title,
+        description: BoneMock.subtitle,
+        time: DateTime(2030),
+      );
 
   NotificationItem copyWith({bool? isRead}) {
     return NotificationItem(

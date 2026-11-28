@@ -1,4 +1,5 @@
 import '../../../../core/enums/ride_enums.dart';
+import 'package:skeletonizer/skeletonizer.dart' show BoneMock;
 
 class RideRequest {
   final String id;
@@ -36,6 +37,20 @@ class RideRequest {
     this.declineReason,
     this.decidedAt,
   });
+
+  /// Placeholder shown while requests load (see `AsyncListView`).
+  factory RideRequest.skeleton({String id = 'skeleton'}) => RideRequest(
+        id: id,
+        rideId: '',
+        rideTitle: BoneMock.title,
+        userId: '',
+        userName: BoneMock.name,
+        userAvatarUrl: '',
+        userBio: BoneMock.subtitle,
+        experienceLevel: ExperienceLevel.beginner,
+        requestedAt: DateTime(2030),
+        message: BoneMock.subtitle,
+      );
 
   RideRequest copyWith({RideRequestStatus? status}) {
     return RideRequest(

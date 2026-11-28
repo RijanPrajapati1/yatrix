@@ -7,12 +7,12 @@ import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/enums/dashboard_category.dart';
 import '../../../../shared/layouts/app_scaffold.dart';
-import '../../../../shared/widgets/app_error_widget.dart';
 import '../../../../shared/widgets/empty_state.dart';
-import '../../../../shared/widgets/loading_widget.dart';
 import '../../../../shared/widgets/ride_card.dart';
 import '../providers/ride_providers.dart';
 import '../widgets/ride_filter_bar.dart';
+import '../../../../shared/widgets/async_list_view.dart';
+import '../../domain/entities/ride.dart';
 
 class RidesScreen extends ConsumerWidget {
   const RidesScreen({super.key});
@@ -66,45 +66,33 @@ class RidesScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppDimensions.spaceSm),
           Expanded(
-            child: ridesAsync.when(
-              loading: () => const LoadingWidget(),
-              error: (e, st) => AppErrorWidget(message: e.toString(), onRetry: () {
+            child: AsyncListView<Ride>(
+              value: ridesAsync,
+              skeletonItem: (i) => Ride.skeleton(id: 'skeleton-$i'),
+              padding: const EdgeInsets.fromLTRB(
+                AppDimensions.spaceMd,
+                0,
+                AppDimensions.spaceMd,
+                AppDimensions.spaceXl,
+              ),
+              itemBuilder: (context, ride) => RideCard(
+                ride: ride,
+                onTap: () => context.push(RouteNames.rideDetailsPath(ride.id)),
+              ),
+              empty: EmptyState(
+                icon: Icons.search_off,
+                title: 'No ${category.activityNoun.toLowerCase()} found',
+                message: 'Try adjusting your search or filters.',
+                actionLabel: filters.isActive ? 'Clear filters' : null,
+                onAction: filters.isActive ? filtersController.clear : null,
+              ),
+              onRetry: () {
                 ref.invalidate(upcomingRidesProvider);
                 ref.invalidate(filteredRidesProvider);
-              }),
-              data: (rides) {
-                if (rides.isEmpty) {
-                  return EmptyState(
-                    icon: Icons.search_off,
-                    title: 'No ${category.activityNoun.toLowerCase()} found',
-                    message: 'Try adjusting your search or filters.',
-                    actionLabel: filters.isActive ? 'Clear filters' : null,
-                    onAction: filters.isActive ? filtersController.clear : null,
-                  );
-                }
-                return RefreshIndicator(
-                  onRefresh: () async {
-                    ref.invalidate(upcomingRidesProvider);
-                    await ref.read(filteredRidesProvider.future);
-                  },
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppDimensions.spaceMd,
-                      0,
-                      AppDimensions.spaceMd,
-                      AppDimensions.spaceXl,
-                    ),
-                    itemCount: rides.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: AppDimensions.spaceSm),
-                    itemBuilder: (context, index) {
-                      final ride = rides[index];
-                      return RideCard(
-                        ride: ride,
-                        onTap: () => context.push(RouteNames.rideDetailsPath(ride.id)),
-                      );
-                    },
-                  ),
-                );
+              },
+              onRefresh: () async {
+                ref.invalidate(upcomingRidesProvider);
+                await ref.read(filteredRidesProvider.future);
               },
             ),
           ),

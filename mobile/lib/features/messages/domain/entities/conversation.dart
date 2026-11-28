@@ -1,3 +1,5 @@
+import 'package:skeletonizer/skeletonizer.dart' show BoneMock;
+
 class Conversation {
   final String id;
   final String userId;
@@ -20,6 +22,16 @@ class Conversation {
     this.lastMessageSenderId,
     this.unreadCount = 0,
   });
+
+  /// Placeholder shown while conversations load (see `AsyncListView`).
+  factory Conversation.skeleton({String id = 'skeleton'}) => Conversation(
+        id: id,
+        userId: '',
+        userName: BoneMock.name,
+        userAvatarUrl: '',
+        lastMessage: BoneMock.subtitle,
+        lastMessageTime: DateTime(2030),
+      );
 
   Conversation copyWith({
     String? lastMessage,

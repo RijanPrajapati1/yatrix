@@ -3,10 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
-import '../../../../app/theme/app_dimensions.dart';
-import '../../../../shared/widgets/app_error_widget.dart';
+import '../../../../shared/widgets/async_list_view.dart';
 import '../../../../shared/widgets/empty_state.dart';
-import '../../../../shared/widgets/loading_widget.dart';
 import '../../../../shared/widgets/ride_card.dart';
 import '../../domain/entities/ride.dart';
 import '../providers/ride_providers.dart';
@@ -52,36 +50,15 @@ class _RideListTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ridesAsync = ref.watch(provider);
-    return ridesAsync.when(
-      loading: () => const LoadingWidget(),
-      error: (e, st) => AppErrorWidget(message: e.toString(), onRetry: () => ref.invalidate(provider)),
-      data: (rides) => RefreshIndicator(
-        onRefresh: () => ref.refresh(provider.future),
-        child: _RideList(rides: rides, emptyMessage: emptyMessage),
-      ),
-    );
-  }
-}
-
-class _RideList extends StatelessWidget {
-  final List<Ride> rides;
-  final String emptyMessage;
-
-  const _RideList({required this.rides, required this.emptyMessage});
-
-  @override
-  Widget build(BuildContext context) {
-    if (rides.isEmpty) {
-      return EmptyState(icon: Icons.route_outlined, title: 'Nothing here yet', message: emptyMessage);
-    }
-    return ListView.separated(
-      padding: const EdgeInsets.all(AppDimensions.spaceMd),
-      itemCount: rides.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppDimensions.spaceSm),
-      itemBuilder: (context, index) {
-        final ride = rides[index];
-        return RideCard(ride: ride, onTap: () => context.push(RouteNames.rideDetailsPath(ride.id)));
+    return AsyncListView<Ride>(
+      value: ref.watch(provider),
+      skeletonItem: (i) => Ride.skeleton(id: 'skeleton-$i'),
+      itemBuilder: (context, ride) => RideCard(ride: ride, onTap: () => context.push(RouteNames.rideDetailsPath(ride.id))),
+      empty: EmptyState(icon: Icons.route_outlined, title: 'Nothing here yet', message: emptyMessage),
+      onRetry: () => ref.invalidate(provider),
+      onRefresh: () async {
+        ref.invalidate(provider);
+        await ref.read(provider.future);
       },
     );
   }
