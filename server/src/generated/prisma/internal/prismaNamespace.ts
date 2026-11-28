@@ -423,7 +423,12 @@ export const ModelName = {
   Place: 'Place',
   PlaceReview: 'PlaceReview',
   PlaceSave: 'PlaceSave',
-  Feedback: 'Feedback'
+  Feedback: 'Feedback',
+  Activity: 'Activity',
+  ActivityPoint: 'ActivityPoint',
+  Journey: 'Journey',
+  JourneyPoint: 'JourneyPoint',
+  JourneyStop: 'JourneyStop'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -439,7 +444,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userPreferences" | "session" | "refreshToken" | "passwordResetToken" | "follow" | "deviceToken" | "ride" | "rideRequest" | "post" | "postLike" | "comment" | "commentLike" | "conversation" | "conversationParticipant" | "message" | "group" | "groupMember" | "groupMessage" | "notification" | "upload" | "banner" | "adminAuditLog" | "place" | "placeReview" | "placeSave" | "feedback"
+    modelProps: "user" | "userPreferences" | "session" | "refreshToken" | "passwordResetToken" | "follow" | "deviceToken" | "ride" | "rideRequest" | "post" | "postLike" | "comment" | "commentLike" | "conversation" | "conversationParticipant" | "message" | "group" | "groupMember" | "groupMessage" | "notification" | "upload" | "banner" | "adminAuditLog" | "place" | "placeReview" | "placeSave" | "feedback" | "activity" | "activityPoint" | "journey" | "journeyPoint" | "journeyStop"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2441,6 +2446,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Activity: {
+      payload: Prisma.$ActivityPayload<ExtArgs>
+      fields: Prisma.ActivityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ActivityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ActivityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>
+        }
+        findFirst: {
+          args: Prisma.ActivityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ActivityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>
+        }
+        findMany: {
+          args: Prisma.ActivityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>[]
+        }
+        create: {
+          args: Prisma.ActivityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>
+        }
+        createMany: {
+          args: Prisma.ActivityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ActivityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>[]
+        }
+        delete: {
+          args: Prisma.ActivityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>
+        }
+        update: {
+          args: Prisma.ActivityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>
+        }
+        deleteMany: {
+          args: Prisma.ActivityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ActivityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ActivityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>[]
+        }
+        upsert: {
+          args: Prisma.ActivityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPayload>
+        }
+        aggregate: {
+          args: Prisma.ActivityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateActivity>
+        }
+        groupBy: {
+          args: Prisma.ActivityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ActivityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivityCountAggregateOutputType> | number
+        }
+      }
+    }
+    ActivityPoint: {
+      payload: Prisma.$ActivityPointPayload<ExtArgs>
+      fields: Prisma.ActivityPointFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ActivityPointFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ActivityPointFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>
+        }
+        findFirst: {
+          args: Prisma.ActivityPointFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ActivityPointFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>
+        }
+        findMany: {
+          args: Prisma.ActivityPointFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>[]
+        }
+        create: {
+          args: Prisma.ActivityPointCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>
+        }
+        createMany: {
+          args: Prisma.ActivityPointCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ActivityPointCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>[]
+        }
+        delete: {
+          args: Prisma.ActivityPointDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>
+        }
+        update: {
+          args: Prisma.ActivityPointUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>
+        }
+        deleteMany: {
+          args: Prisma.ActivityPointDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ActivityPointUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ActivityPointUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>[]
+        }
+        upsert: {
+          args: Prisma.ActivityPointUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityPointPayload>
+        }
+        aggregate: {
+          args: Prisma.ActivityPointAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateActivityPoint>
+        }
+        groupBy: {
+          args: Prisma.ActivityPointGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivityPointGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ActivityPointCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivityPointCountAggregateOutputType> | number
+        }
+      }
+    }
+    Journey: {
+      payload: Prisma.$JourneyPayload<ExtArgs>
+      fields: Prisma.JourneyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.JourneyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.JourneyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPayload>
+        }
+        findFirst: {
+          args: Prisma.JourneyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.JourneyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPayload>
+        }
+        findMany: {
+          args: Prisma.JourneyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPayload>[]
+        }
+        create: {
+          args: Prisma.JourneyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPayload>
+        }
+        createMany: {
+          args: Prisma.JourneyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.JourneyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPayload>[]
+        }
+        delete: {
+          args: Prisma.JourneyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPayload>
+        }
+        update: {
+          args: Prisma.JourneyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPayload>
+        }
+        deleteMany: {
+          args: Prisma.JourneyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.JourneyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.JourneyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPayload>[]
+        }
+        upsert: {
+          args: Prisma.JourneyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPayload>
+        }
+        aggregate: {
+          args: Prisma.JourneyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateJourney>
+        }
+        groupBy: {
+          args: Prisma.JourneyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JourneyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.JourneyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JourneyCountAggregateOutputType> | number
+        }
+      }
+    }
+    JourneyPoint: {
+      payload: Prisma.$JourneyPointPayload<ExtArgs>
+      fields: Prisma.JourneyPointFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.JourneyPointFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPointPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.JourneyPointFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPointPayload>
+        }
+        findFirst: {
+          args: Prisma.JourneyPointFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPointPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.JourneyPointFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPointPayload>
+        }
+        findMany: {
+          args: Prisma.JourneyPointFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPointPayload>[]
+        }
+        create: {
+          args: Prisma.JourneyPointCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPointPayload>
+        }
+        createMany: {
+          args: Prisma.JourneyPointCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.JourneyPointCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPointPayload>[]
+        }
+        delete: {
+          args: Prisma.JourneyPointDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPointPayload>
+        }
+        update: {
+          args: Prisma.JourneyPointUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPointPayload>
+        }
+        deleteMany: {
+          args: Prisma.JourneyPointDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.JourneyPointUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.JourneyPointUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPointPayload>[]
+        }
+        upsert: {
+          args: Prisma.JourneyPointUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyPointPayload>
+        }
+        aggregate: {
+          args: Prisma.JourneyPointAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateJourneyPoint>
+        }
+        groupBy: {
+          args: Prisma.JourneyPointGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JourneyPointGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.JourneyPointCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JourneyPointCountAggregateOutputType> | number
+        }
+      }
+    }
+    JourneyStop: {
+      payload: Prisma.$JourneyStopPayload<ExtArgs>
+      fields: Prisma.JourneyStopFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.JourneyStopFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyStopPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.JourneyStopFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyStopPayload>
+        }
+        findFirst: {
+          args: Prisma.JourneyStopFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyStopPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.JourneyStopFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyStopPayload>
+        }
+        findMany: {
+          args: Prisma.JourneyStopFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyStopPayload>[]
+        }
+        create: {
+          args: Prisma.JourneyStopCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyStopPayload>
+        }
+        createMany: {
+          args: Prisma.JourneyStopCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.JourneyStopCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyStopPayload>[]
+        }
+        delete: {
+          args: Prisma.JourneyStopDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyStopPayload>
+        }
+        update: {
+          args: Prisma.JourneyStopUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyStopPayload>
+        }
+        deleteMany: {
+          args: Prisma.JourneyStopDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.JourneyStopUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.JourneyStopUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyStopPayload>[]
+        }
+        upsert: {
+          args: Prisma.JourneyStopUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JourneyStopPayload>
+        }
+        aggregate: {
+          args: Prisma.JourneyStopAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateJourneyStop>
+        }
+        groupBy: {
+          args: Prisma.JourneyStopGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JourneyStopGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.JourneyStopCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JourneyStopCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2865,6 +3240,93 @@ export const FeedbackScalarFieldEnum = {
 export type FeedbackScalarFieldEnum = (typeof FeedbackScalarFieldEnum)[keyof typeof FeedbackScalarFieldEnum]
 
 
+export const ActivityScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  durationSec: 'durationSec',
+  distanceKm: 'distanceKm',
+  avgSpeedKmh: 'avgSpeedKmh',
+  maxSpeedKmh: 'maxSpeedKmh',
+  avgPaceMinKm: 'avgPaceMinKm',
+  steps: 'steps',
+  calories: 'calories',
+  elevationGainM: 'elevationGainM',
+  pointCount: 'pointCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ActivityScalarFieldEnum = (typeof ActivityScalarFieldEnum)[keyof typeof ActivityScalarFieldEnum]
+
+
+export const ActivityPointScalarFieldEnum = {
+  activityId: 'activityId',
+  seq: 'seq',
+  lat: 'lat',
+  lng: 'lng',
+  altitude: 'altitude',
+  accuracy: 'accuracy',
+  speed: 'speed',
+  heading: 'heading',
+  recordedAt: 'recordedAt'
+} as const
+
+export type ActivityPointScalarFieldEnum = (typeof ActivityPointScalarFieldEnum)[keyof typeof ActivityPointScalarFieldEnum]
+
+
+export const JourneyScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  description: 'description',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  visibility: 'visibility',
+  distanceKm: 'distanceKm',
+  pointCount: 'pointCount',
+  stopCount: 'stopCount',
+  coverUrl: 'coverUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JourneyScalarFieldEnum = (typeof JourneyScalarFieldEnum)[keyof typeof JourneyScalarFieldEnum]
+
+
+export const JourneyPointScalarFieldEnum = {
+  journeyId: 'journeyId',
+  seq: 'seq',
+  lat: 'lat',
+  lng: 'lng',
+  altitude: 'altitude',
+  accuracy: 'accuracy',
+  recordedAt: 'recordedAt'
+} as const
+
+export type JourneyPointScalarFieldEnum = (typeof JourneyPointScalarFieldEnum)[keyof typeof JourneyPointScalarFieldEnum]
+
+
+export const JourneyStopScalarFieldEnum = {
+  id: 'id',
+  journeyId: 'journeyId',
+  kind: 'kind',
+  title: 'title',
+  text: 'text',
+  photoUrl: 'photoUrl',
+  placeName: 'placeName',
+  lat: 'lat',
+  lng: 'lng',
+  recordedAt: 'recordedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JourneyStopScalarFieldEnum = (typeof JourneyStopScalarFieldEnum)[keyof typeof JourneyStopScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3183,6 +3645,48 @@ export type EnumFeedbackStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 export type ListEnumFeedbackStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeedbackStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'ActivityType'
+ */
+export type EnumActivityTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActivityType'>
+    
+
+
+/**
+ * Reference to a field of type 'ActivityType[]'
+ */
+export type ListEnumActivityTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActivityType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'JourneyVisibility'
+ */
+export type EnumJourneyVisibilityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JourneyVisibility'>
+    
+
+
+/**
+ * Reference to a field of type 'JourneyVisibility[]'
+ */
+export type ListEnumJourneyVisibilityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JourneyVisibility[]'>
+    
+
+
+/**
+ * Reference to a field of type 'JourneyStopKind'
+ */
+export type EnumJourneyStopKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JourneyStopKind'>
+    
+
+
+/**
+ * Reference to a field of type 'JourneyStopKind[]'
+ */
+export type ListEnumJourneyStopKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JourneyStopKind[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -3361,6 +3865,11 @@ export type GlobalOmitConfig = {
   placeReview?: Prisma.PlaceReviewOmit
   placeSave?: Prisma.PlaceSaveOmit
   feedback?: Prisma.FeedbackOmit
+  activity?: Prisma.ActivityOmit
+  activityPoint?: Prisma.ActivityPointOmit
+  journey?: Prisma.JourneyOmit
+  journeyPoint?: Prisma.JourneyPointOmit
+  journeyStop?: Prisma.JourneyStopOmit
 }
 
 /* Types for Logging */

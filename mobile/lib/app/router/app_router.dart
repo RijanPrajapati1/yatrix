@@ -28,7 +28,12 @@ import '../../features/rides/presentation/screens/my_rides_screen.dart';
 import '../../features/rides/presentation/screens/ride_details_screen.dart';
 import '../../features/rides/presentation/screens/ride_participants_screen.dart';
 import '../../features/rides/presentation/screens/rides_screen.dart';
+import '../../features/journeys/presentation/screens/journey_detail_screen.dart';
+import '../../features/journeys/presentation/screens/journeys_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/pulse/presentation/screens/activity_detail_screen.dart';
+import '../../features/pulse/presentation/screens/pulse_hub_screen.dart';
+import '../../features/pulse/presentation/screens/tracking_screen.dart';
 import '../app_shell.dart';
 import '../splash_screen.dart';
 import 'route_names.dart';
@@ -138,6 +143,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: RouteNames.settings, builder: (context, state) => const SettingsScreen()),
       GoRoute(path: RouteNames.feedback, builder: (context, state) => const FeedbackScreen()),
+      GoRoute(path: RouteNames.journeys, builder: (context, state) => const JourneysScreen()),
+      GoRoute(
+        path: RouteNames.journey,
+        builder: (context, state) => JourneyDetailScreen(journeyId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: RouteNames.pulse, builder: (context, state) => const PulseHubScreen()),
+      GoRoute(path: RouteNames.pulseTrack, builder: (context, state) => const TrackingScreen()),
+      GoRoute(
+        path: RouteNames.pulseActivity,
+        builder: (context, state) => ActivityDetailScreen(activityId: state.pathParameters['id']!),
+      ),
       GoRoute(path: RouteNames.explore, builder: (context, state) => const ExploreScreen()),
       GoRoute(path: RouteNames.savedPlaces, builder: (context, state) => const SavedPlacesScreen()),
       GoRoute(path: RouteNames.sharePlace, builder: (context, state) => const SharePlaceScreen()),

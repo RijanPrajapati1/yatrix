@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import activityRoutes from './activity.routes.js';
 import adminRoutes from './admin.routes.js';
 import authRoutes from './auth.routes.js';
 import conversationRoutes from './conversation.routes.js';
@@ -6,6 +7,7 @@ import feedbackRoutes from './feedback.routes.js';
 import groupRoutes from './group.routes.js';
 import healthRoutes from './health.routes.js';
 import homeRoutes from './home.routes.js';
+import journeyRoutes from './journey.routes.js';
 import notificationRoutes from './notification.routes.js';
 import placeRoutes from './place.routes.js';
 import postRoutes from './post.routes.js';
@@ -29,6 +31,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   await app.register(notificationRoutes, { prefix: API_PREFIX });
   await app.register(homeRoutes, { prefix: API_PREFIX });
   await app.register(feedbackRoutes, { prefix: API_PREFIX });
+  await app.register(activityRoutes, { prefix: API_PREFIX });
+  await app.register(journeyRoutes, { prefix: API_PREFIX });
   await app.register(adminRoutes, { prefix: `${API_PREFIX}/superadmin` });
   await app.register(uploadRoutes);
   await app.register(realtimeRoutes, { prefix: API_PREFIX });

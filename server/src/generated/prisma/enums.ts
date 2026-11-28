@@ -37,6 +37,33 @@ export const ActivityCategory = {
 export type ActivityCategory = (typeof ActivityCategory)[keyof typeof ActivityCategory]
 
 
+export const ActivityType = {
+  walking: 'walking',
+  running: 'running',
+  cycling: 'cycling'
+} as const
+
+export type ActivityType = (typeof ActivityType)[keyof typeof ActivityType]
+
+
+export const JourneyVisibility = {
+  private: 'private',
+  followers: 'followers',
+  public: 'public'
+} as const
+
+export type JourneyVisibility = (typeof JourneyVisibility)[keyof typeof JourneyVisibility]
+
+
+export const JourneyStopKind = {
+  note: 'note',
+  photo: 'photo',
+  place: 'place'
+} as const
+
+export type JourneyStopKind = (typeof JourneyStopKind)[keyof typeof JourneyStopKind]
+
+
 export const RideType = {
   road: 'road',
   mountain: 'mountain',

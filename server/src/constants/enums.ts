@@ -7,6 +7,18 @@
 export const ACTIVITY_CATEGORIES = ['cycling', 'trekking', 'hiking', 'riding'] as const;
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number];
 
+/** Kinds of tracked workouts. To add one, see the `ActivityType` enum in schema.prisma. */
+export const ACTIVITY_TYPES = ['walking', 'running', 'cycling'] as const;
+export type ActivityType = (typeof ACTIVITY_TYPES)[number];
+
+/** Who can read a journey besides its owner. To add one, see the `JourneyVisibility` enum in schema.prisma. */
+export const JOURNEY_VISIBILITIES = ['private', 'followers', 'public'] as const;
+export type JourneyVisibility = (typeof JOURNEY_VISIBILITIES)[number];
+
+/** What a journey stop holds. To add one, see the `JourneyStopKind` enum in schema.prisma. */
+export const JOURNEY_STOP_KINDS = ['note', 'photo', 'place'] as const;
+export type JourneyStopKind = (typeof JOURNEY_STOP_KINDS)[number];
+
 export const RIDE_TYPES = [
   // Cycling
   'road',

@@ -2,12 +2,14 @@ import type { FastifyBaseLogger } from 'fastify';
 import type { AppConfig } from '../config/env.js';
 import { UnitOfWork, type PrismaClient } from '../db/prisma.js';
 import type { RealtimeHub } from '../realtime/hub.js';
+import { ActivityRepository } from '../repositories/activity.repository.js';
 import { AdminRepository } from '../repositories/admin.repository.js';
 import { AuthRepository } from '../repositories/auth.repository.js';
 import { BannerRepository } from '../repositories/banner.repository.js';
 import { ConversationRepository } from '../repositories/conversation.repository.js';
 import { FeedbackRepository } from '../repositories/feedback.repository.js';
 import { GroupRepository } from '../repositories/group.repository.js';
+import { JourneyRepository } from '../repositories/journey.repository.js';
 import { NotificationRepository } from '../repositories/notification.repository.js';
 import { PlaceRepository } from '../repositories/place.repository.js';
 import { PostRepository } from '../repositories/post.repository.js';
@@ -16,12 +18,14 @@ import { UploadRepository } from '../repositories/upload.repository.js';
 import { UserRepository } from '../repositories/user.repository.js';
 import type { Mailer } from '../utils/mailer.js';
 import { PasswordHasher } from '../utils/password.js';
+import { ActivityService } from './activity.service.js';
 import { AdminService } from './admin.service.js';
 import { AuthService } from './auth.service.js';
 import { ConversationService } from './conversation.service.js';
 import { FeedbackService } from './feedback.service.js';
 import { GroupService } from './group.service.js';
 import { HomeService } from './home.service.js';
+import { JourneyService } from './journey.service.js';
 import { NotificationService, type PushSender } from './notification.service.js';
 import { PlaceService } from './place.service.js';
 import { PostService } from './post.service.js';
@@ -62,6 +66,8 @@ export function createServices(deps: ServiceDependencies) {
     upload: new UploadRepository(prisma),
     place: new PlaceRepository(prisma),
     feedback: new FeedbackRepository(prisma),
+    activity: new ActivityRepository(prisma),
+    journey: new JourneyRepository(prisma),
   };
 
   const passwords = new PasswordHasher(config.auth.hash);
@@ -87,6 +93,8 @@ export function createServices(deps: ServiceDependencies) {
     new LocalDiskStorage(config.uploads.dir, config.publicUrl),
   );
   const feedback = new FeedbackService(uow, repositories.feedback);
+  const activity = new ActivityService(uow, repositories.activity);
+  const journey = new JourneyService(uow, repositories.journey);
   const admin = new AdminService(uow, repositories.admin, user, repositories.banner, {
     auth: repositories.auth,
     passwords,
@@ -122,6 +130,8 @@ export function createServices(deps: ServiceDependencies) {
     conversation,
     group,
     feedback,
+    activity,
+    journey,
     home,
     admin,
     upload,

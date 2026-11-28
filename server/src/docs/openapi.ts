@@ -41,6 +41,16 @@ const MOBILE_TAGS = [
     name: 'Uploads',
     description: 'Upload an image and store the returned URL on a profile, ride, post or place.',
   },
+  {
+    name: 'Activities',
+    description:
+      'Walks, runs and rides recorded on the phone. The app generates the ids and syncs later; every write is idempotent.',
+  },
+  {
+    name: 'Journeys',
+    description:
+      'Multi-day trips with a recorded route and stops (notes, photos, places). The app generates the ids and syncs later; every write is idempotent. Owners choose who can read a journey: only them, their followers, or everyone.',
+  },
   { name: 'Feedback', description: 'Send feedback about the app to the Yatrix team.' },
   { name: 'Health', description: 'Liveness and readiness probes. No token needed.' },
 ];

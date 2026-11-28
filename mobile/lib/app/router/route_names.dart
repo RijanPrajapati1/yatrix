@@ -33,6 +33,12 @@ class RouteNames {
 
   static const settings = '/settings';
 
+  static const pulse = '/pulse';
+  static const journeys = '/journeys';
+  static const journey = '/journeys/:id';
+  static const pulseTrack = '/pulse/track';
+  static const pulseActivity = '/pulse/activity/:id';
+
   static const explore = '/explore';
   static const savedPlaces = '/explore/saved';
   static const sharePlace = '/explore/share';
@@ -47,5 +53,7 @@ class RouteNames {
   static String conversationPath(String id) => '/messages/$id';
   static String communityPostPath(String id) => '/community/$id';
   static String userProfilePath(String id) => '/profile/$id';
+  static String pulseActivityPath(String id) => '/pulse/activity/$id';
+  static String journeyPath(String id) => '/journeys/$id';
   static String placeDetailsPath(String id) => '/places/$id';
 }
