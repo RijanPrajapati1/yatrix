@@ -123,7 +123,11 @@ class JourneyTracker extends StateNotifier<JourneyTrackingState> {
   void _onFix(TrackPoint p) {
     final id = state.journeyId;
     if (id == null || !state.tracking) return;
-    if (p.accuracy > maxAccuracyM) return;
+    if (p.accuracy > maxAccuracyM) {
+      // Not usable for the route, but don't fail silently: tell the rider.
+      if (state.issue == TrackingIssue.none) state = state.copyWith(issue: TrackingIssue.signalLost);
+      return;
+    }
 
     final anchor = _anchor;
     if (anchor != null) {

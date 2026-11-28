@@ -93,6 +93,21 @@ void main() {
     expect((await repo.get(journeyId))!.distanceKm, closeTo(0.222, 0.01));
   });
 
+  test('tells the rider when fixes are too weak to use, and clears it on a good one', () async {
+    await tracker.start(journeyId);
+    source.fixes.add(fix(0, 27.0, acc: 900)); // network-grade fix: not usable
+    await settle();
+    expect(tracker.state.issue, TrackingIssue.signalLost);
+    expect(tracker.state.pointCount, 0);
+
+    source.fixes.add(fix(1, 27.0, acc: 15));
+    await settle();
+    expect(tracker.state.issue, TrackingIssue.none);
+    expect(tracker.state.lastFix, isNotNull);
+    expect(tracker.state.pointCount, 1);
+    await tracker.stop();
+  });
+
   test('allows flight-speed jumps but rejects impossible ones', () async {
     await tracker.start(journeyId);
     source.fixes.add(fix(0, 27.0));

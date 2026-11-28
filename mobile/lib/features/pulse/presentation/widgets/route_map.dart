@@ -36,12 +36,17 @@ class RouteMap extends StatefulWidget {
   /// Extra markers, e.g. stops along a journey.
   final List<MapPin> pins;
 
+  /// Lets the parent move the camera (a "my location" button, for example).
+  /// When null the map owns its own controller.
+  final MapController? controller;
+
   const RouteMap({
     super.key,
     required this.route,
     this.current,
     this.follow = false,
     this.pins = const [],
+    this.controller,
     this.fallbackCenter = const LatLng(27.7154, 85.3123),
   });
 
@@ -50,9 +55,14 @@ class RouteMap extends StatefulWidget {
 }
 
 class _RouteMapState extends State<RouteMap> {
-  final _controller = MapController();
+  final _ownController = MapController();
+  MapController get _controller => widget.controller ?? _ownController;
   bool _following = true;
   bool _ready = false;
+
+  /// Set once the rider drags or zooms, so a route refresh never yanks the
+  /// camera away from where they are looking.
+  bool _userMoved = false;
 
   static LatLng _ll(TrackPoint p) => LatLng(p.latitude, p.longitude);
 
@@ -63,6 +73,23 @@ class _RouteMapState extends State<RouteMap> {
     if (_ready && widget.follow && _following && current != null && current != old.current) {
       _controller.move(_ll(current), _controller.camera.zoom);
     }
+    // The route and stops usually arrive after the map is already on screen,
+    // so frame them again when they change (unless the rider has moved the map).
+    if (_ready &&
+        !widget.follow &&
+        !_userMoved &&
+        (old.route.length != widget.route.length || old.pins.length != widget.pins.length)) {
+      _fitAll();
+    }
+  }
+
+  void _fitAll() {
+    final all = [...widget.route.map(_ll), ...widget.pins.map((p) => p.point)];
+    if (all.length > 1) {
+      _controller.fitCamera(CameraFit.coordinates(coordinates: all, padding: const EdgeInsets.all(36)));
+    } else if (all.length == 1) {
+      _controller.move(all.first, 14);
+    }
   }
 
   void _onReady() {
@@ -71,12 +98,7 @@ class _RouteMapState extends State<RouteMap> {
       final current = widget.current;
       if (current != null) _controller.move(_ll(current), 17);
     } else {
-      final all = [...widget.route.map(_ll), ...widget.pins.map((p) => p.point)];
-      if (all.length > 1) {
-        _controller.fitCamera(CameraFit.coordinates(coordinates: all, padding: const EdgeInsets.all(36)));
-      } else if (all.length == 1) {
-        _controller.move(all.first, 14);
-      }
+      _fitAll();
     }
   }
 
@@ -95,7 +117,9 @@ class _RouteMapState extends State<RouteMap> {
             initialZoom: 16,
             onMapReady: _onReady,
             onPositionChanged: (camera, hasGesture) {
-              if (hasGesture && _following && widget.follow) setState(() => _following = false);
+              if (!hasGesture) return;
+              _userMoved = true;
+              if (_following && widget.follow) setState(() => _following = false);
             },
           ),
           children: [
@@ -142,12 +166,21 @@ class _RouteMapState extends State<RouteMap> {
                     height: 22,
                     child: const _Dot(color: AppColors.success),
                   ),
-                if (current != null && (widget.follow || route.length > 1))
+                // The rider's live position (blue) whenever one is known, even
+                // before a second route point exists. Otherwise the route's end.
+                if (widget.current != null)
+                  Marker(
+                    point: _ll(widget.current!),
+                    width: 26,
+                    height: 26,
+                    child: const _Dot(color: Colors.blue),
+                  )
+                else if (current != null && route.length > 1)
                   Marker(
                     point: _ll(current),
                     width: 26,
                     height: 26,
-                    child: _Dot(color: widget.follow ? Colors.blue : AppColors.error),
+                    child: const _Dot(color: AppColors.error),
                   ),
               ],
             ),
@@ -173,7 +206,7 @@ class _RouteMapState extends State<RouteMap> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    _ownController.dispose();
     super.dispose();
   }
 }

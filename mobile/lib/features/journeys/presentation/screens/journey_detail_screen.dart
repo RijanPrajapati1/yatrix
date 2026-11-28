@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_map/flutter_map.dart' show MapController;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -49,13 +50,48 @@ class JourneyDetailScreen extends ConsumerStatefulWidget {
 
 class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
   Timer? _routeRefresh;
+  final _mapController = MapController();
+
+  /// Where the phone is when the rider taps "my location" and no recording is
+  /// running (while recording, the tracker's latest fix is used instead).
+  LatLng? _me;
+  bool _locating = false;
 
   String get _id => widget.journeyId;
 
   @override
   void dispose() {
     _routeRefresh?.cancel();
+    _mapController.dispose();
     super.dispose();
+  }
+
+  /// Shows and centres the map on the rider's current position.
+  Future<void> _locateMe() async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    try {
+      final tracker = ref.read(journeyTrackerProvider);
+      final fix = tracker.tracking && tracker.journeyId == _id ? tracker.lastFix : null;
+      LatLng? here = fix == null ? null : LatLng(fix.latitude, fix.longitude);
+      if (here == null) {
+        final location = await ref.read(locationServiceProvider).current();
+        if (location.isApproximate) {
+          _toast('Turn on location to see where you are');
+          return;
+        }
+        here = LatLng(location.point.latitude, location.point.longitude);
+      }
+      if (!mounted) return;
+      setState(() => _me = here);
+      try {
+        _mapController.move(here, 16);
+      } catch (_) {
+        // The map isn't on screen yet; the marker still appears.
+      }
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
   }
 
   void _refreshAll() {
@@ -336,13 +372,32 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
           ),
         SizedBox(
           height: 260,
-          child: RouteMap(
-            route: route,
-            pins: pins,
-            current: isTracking ? tracker.lastFix : null,
-            follow: false,
-            key: ValueKey('map-${route.length}-${pins.length}'),
-          ),
+          child: Stack(children: [
+            Positioned.fill(
+              child: RouteMap(
+                route: route,
+                pins: pins,
+                controller: _mapController,
+                // Live position while recording, else wherever "my location" found the phone.
+                current: isTracking
+                    ? tracker.lastFix
+                    : (_me == null ? null : TrackPoint(latitude: _me!.latitude, longitude: _me!.longitude, timestamp: DateTime.now())),
+                follow: isTracking,
+              ),
+            ),
+            Positioned(
+              right: 12,
+              top: 12,
+              child: FloatingActionButton.small(
+                heroTag: 'journey-my-location',
+                tooltip: 'My location',
+                onPressed: _locateMe,
+                child: _locating
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.my_location),
+              ),
+            ),
+          ]),
         ),
         Padding(
           padding: const EdgeInsets.all(AppDimensions.spaceMd),
@@ -376,7 +431,9 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
               const SizedBox(height: AppDimensions.spaceXs),
               Text(
                 isTracking
-                    ? 'Recording in the background with low battery use.'
+                    ? (tracker.lastFix == null
+                        ? 'Getting your location… this can take a moment outdoors.'
+                        : 'Recording in the background with low battery use.')
                     : 'Route recording is off. Turn it on to map where you go.',
                 style: theme.textTheme.bodySmall,
               ),
@@ -431,6 +488,7 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
         TrackingIssue.permissionDeniedForever => 'Location permission is blocked. Enable it in app settings.',
         TrackingIssue.gpsDisabled => 'GPS is off. Turn on location to keep recording.',
         TrackingIssue.unavailable => 'Location is not available on this device. Use an Android or iOS phone to record a route.',
+        TrackingIssue.signalLost => 'Weak GPS signal. Move to an open area; recording continues.',
         _ => 'Weak GPS signal.',
       };
 }
