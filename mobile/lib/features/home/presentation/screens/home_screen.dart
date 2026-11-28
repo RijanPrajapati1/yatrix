@@ -6,6 +6,7 @@ import '../../../../app/providers/dashboard_category_provider.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
+import '../../../../core/debug/app_logarte.dart';
 import '../../../../core/enums/dashboard_category.dart';
 import '../../../../shared/utils/run_or_show_error.dart';
 import '../../../../shared/layouts/app_scaffold.dart';
@@ -33,6 +34,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    attachLogarteButton(context);
     final profileAsync = ref.watch(currentUserProfileProvider);
     final unreadNotifications = ref.watch(unreadNotificationCountProvider);
     final unreadMessages = ref.watch(totalUnreadMessagesProvider);

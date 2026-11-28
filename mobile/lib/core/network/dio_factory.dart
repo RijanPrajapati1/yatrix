@@ -1,13 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:logarte/logarte.dart';
 
 import '../config/app_config.dart';
+import '../debug/app_logarte.dart';
 import '../storage/token_storage.dart';
 import 'interceptors/auth_interceptor.dart';
-import 'interceptors/logging_interceptor.dart';
 
 /// Builds the app's HTTP client: base URL, timeouts, JSON headers and the
-/// interceptor chain (auth → logging).
+/// interceptor chain (auth → in-app console → IDE log).
 class DioFactory {
   DioFactory._();
 
@@ -46,9 +47,22 @@ class DioFactory {
       storage: tokenStorage,
       onSessionEnded: onSessionEnded,
     ));
-    if (kDebugMode) {
-      dio.interceptors.add(LoggingInterceptor());
-      refreshDio.interceptors.add(LoggingInterceptor());
+    for (final client in [dio, refreshDio]) {
+      if (logarteEnabled) {
+        client.interceptors.add(LogarteDioInterceptor(logarte));
+      }
+      if (kDebugMode) {
+        client.interceptors.add(
+          LogInterceptor(
+            requestHeader: false, // keeps the bearer token out of device logs
+            requestBody: true,
+            responseHeader: false,
+            responseBody: true,
+            error: true,
+            logPrint: (obj) => debugPrint(obj.toString()),
+          ),
+        );
+      }
     }
     return dio;
   }
