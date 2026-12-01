@@ -58,6 +58,8 @@ dependencies:
   path_provider: ^2.1.6
   uuid: ^4.6.0
   logarte: ^1.6.0
+  in_app_debug_console:
+    path: ../../in_app_debug_console
   skeletonizer: ^3.0.0
 
 dev_dependencies:

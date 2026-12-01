@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:in_app_debug_console/in_app_debug_console.dart';
 import 'package:logarte/logarte.dart';
 
 import '../../core/debug/app_logarte.dart';
@@ -57,7 +58,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: RouteNames.splash,
     refreshListenable: refresh,
-    observers: [if (logarteEnabled) LogarteNavigatorObserver(logarte)],
+    observers: [
+      if (logarteEnabled) LogarteNavigatorObserver(logarte),
+      // A new observer per router: one observer can't watch two navigators.
+      if (kDebugMode) DebugConsoleRouteObserver(DebugConsole.instance),
+    ],
     redirect: (context, state) {
       final authState = ref.read(authControllerProvider);
       final onboardingAsync = ref.read(onboardingCompleteProvider);

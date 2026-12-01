@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:in_app_debug_console/in_app_debug_console.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
@@ -9,7 +10,11 @@ import 'app/providers/app_providers.dart';
 import 'core/config/app_config.dart';
 import 'core/config/dev_server_discovery.dart';
 
-void main() async {
+// Runs everything inside the debug console's zone, so it records print(),
+// errors and HTTP requests (network capture is on in debug builds only).
+void main() => DebugConsole.runGuarded(_main);
+
+Future<void> _main() async {
   WidgetsFlutterBinding.ensureInitialized();
   AppConfig.assertSecureBaseUrl();
   // Firebase is only configured for Android so far (android/app/
