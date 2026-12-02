@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_debug_console/in_app_debug_console.dart';
 
+import '../core/config/app_config.dart';
 import '../core/constants/app_constants.dart';
 import '../features/settings/presentation/providers/settings_providers.dart';
 import 'router/app_router.dart';
@@ -22,8 +23,8 @@ class YatrixApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
       routerConfig: router,
-      // Floating debug console button (debug builds only).
-      builder: (context, child) => DebugConsoleOverlay(child: child!),
+      // Floating debug console button (see AppConfig.debugConsoleEnabled).
+      builder: (context, child) => DebugConsoleOverlay(enabled: AppConfig.debugConsoleEnabled, child: child!),
     );
   }
 }

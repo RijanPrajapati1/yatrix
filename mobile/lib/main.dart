@@ -8,11 +8,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'app/providers/app_providers.dart';
 import 'core/config/app_config.dart';
+import 'core/config/app_environment.dart';
 import 'core/config/dev_server_discovery.dart';
 
-// Debug builds only: runs the app inside the debug console's zone so it
-// records print(), errors and HTTP requests.
-void main() => DebugConsole.runGuarded(_main);
+// Runs the app inside the debug console's zone so it records print(), errors
+// and HTTP requests (see AppConfig.debugConsoleEnabled for which builds).
+void main() => DebugConsole.runGuarded(_main, captureNetwork: AppConfig.debugConsoleEnabled);
 
 Future<void> _main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,9 +25,10 @@ Future<void> _main() async {
     await Firebase.initializeApp();
   }
   final sharedPreferences = await SharedPreferences.getInstance();
-  // Debug builds on Android find the local server by themselves, so it doesn't
-  // matter whether the app was started with --dart-define or not.
-  if (kDebugMode && !kIsWeb && defaultTargetPlatform == TargetPlatform.android && !AppConfig.hasExplicitBaseUrl) {
+  // Debug builds on Android in the dev environment find the local server by
+  // themselves, so it doesn't matter whether the app was started with
+  // --dart-define or not.
+  if (kDebugMode && AppEnvironment.isDev && !kIsWeb && defaultTargetPlatform == TargetPlatform.android && !AppConfig.hasExplicitBaseUrl) {
     await DevServerDiscovery.apply(sharedPreferences);
   }
 
