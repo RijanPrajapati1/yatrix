@@ -2,9 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:in_app_debug_console/in_app_debug_console.dart';
-import 'package:logarte/logarte.dart';
 
-import '../../core/debug/app_logarte.dart';
 
 import '../../features/superadmin/presentation/screens/superadmin_dashboard_screen.dart';
 import '../../features/authentication/presentation/providers/auth_providers.dart';
@@ -59,7 +57,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: RouteNames.splash,
     refreshListenable: refresh,
     observers: [
-      if (logarteEnabled) LogarteNavigatorObserver(logarte),
       // A new observer per router: one observer can't watch two navigators.
       if (kDebugMode) DebugConsoleRouteObserver(DebugConsole.instance),
     ],

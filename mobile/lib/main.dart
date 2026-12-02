@@ -10,8 +10,8 @@ import 'app/providers/app_providers.dart';
 import 'core/config/app_config.dart';
 import 'core/config/dev_server_discovery.dart';
 
-// Runs everything inside the debug console's zone, so it records print(),
-// errors and HTTP requests (network capture is on in debug builds only).
+// Debug builds only: runs the app inside the debug console's zone so it
+// records print(), errors and HTTP requests.
 void main() => DebugConsole.runGuarded(_main);
 
 Future<void> _main() async {

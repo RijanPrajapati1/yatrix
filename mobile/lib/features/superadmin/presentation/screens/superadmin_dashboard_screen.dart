@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
-import '../../../../core/debug/app_logarte.dart';
 import '../../../../core/enums/ride_enums.dart';
 import '../../../../shared/widgets/app_error_widget.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -48,7 +47,6 @@ class SuperadminDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    attachLogarteButton(context);
     final usersAsync = ref.watch(superadminAllUsersProvider);
     final ridesAsync = ref.watch(superadminAllRidesProvider);
     final requestsAsync = ref.watch(superadminAllRequestsProvider);
