@@ -12,6 +12,7 @@ import '../../core/utils/duration_format.dart';
 import '../../features/rides/domain/entities/ride.dart';
 import 'app_avatar.dart';
 import 'app_network_image.dart';
+import 'status_pill.dart';
 
 /// A ride in a list. [large] is the featured hero on Home (title over the
 /// photo), [compact] fits a horizontal carousel, and the default is the
@@ -28,6 +29,10 @@ class RideCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(compact ? AppDimensions.radiusLg : 24),
+        side: BorderSide(color: context.appColors.border.withValues(alpha: 0.6)),
+      ),
       child: InkWell(
         onTap: onTap,
         child: large ? _buildLarge(context) : _buildStandard(context),
@@ -35,43 +40,47 @@ class RideCard extends StatelessWidget {
     );
   }
 
+  String get _when => '${ride.date.relativeDayLabel} · ${ride.date.toTime}';
+  String get _going => '${ride.participantCount} of ${ride.maxParticipants} going';
+
+  /// The featured hero on Home: date and title over the photo, organizer
+  /// and spots underneath.
   Widget _buildLarge(BuildContext context) {
-    const onImage = Colors.white;
+    final tokens = context.appColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          height: 220,
+          height: 190,
           child: Stack(
             fit: StackFit.expand,
             children: [
               AppNetworkImage(url: ride.imageUrl, fallbackIcon: ride.rideType.icon),
               const _BottomScrim(),
-              Positioned(top: 12, left: 12, child: RideDifficultyBadge(difficulty: ride.difficulty)),
-              if (_status(ride) case final status?) Positioned(top: 12, right: 12, child: _StatusBadge(status: status)),
+              Positioned(top: 14, left: 14, child: RideDifficultyBadge(difficulty: ride.difficulty)),
+              if (_status(ride) case final status?) Positioned(top: 14, right: 14, child: _StatusBadge(status: status)),
               Positioned(
-                left: AppDimensions.spaceMd,
-                right: AppDimensions.spaceMd,
-                bottom: AppDimensions.spaceMd,
+                left: 16,
+                right: 16,
+                bottom: 14,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
+                      _when,
+                      style: AppTextStyles.labelSm.copyWith(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
                       ride.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.headlineMd.copyWith(color: onImage, height: 1.15),
+                      style: AppTextStyles.headlineMd.copyWith(color: Colors.white, height: 1.15, letterSpacing: -0.6),
                     ),
-                    const SizedBox(height: 6),
-                    _MetaLine(
-                      icon: Icons.schedule_rounded,
-                      label: '${ride.date.relativeDayLabel} · ${ride.date.toTime}',
-                      color: onImage,
-                    ),
-                    const SizedBox(height: 2),
-                    _MetaLine(icon: Icons.place_outlined, label: ride.meetingPoint, color: onImage),
-                    const SizedBox(height: 6),
-                    _RideStats(ride: ride, color: onImage),
                   ],
                 ),
               ),
@@ -79,15 +88,39 @@ class RideCard extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppDimensions.spaceMd,
-            AppDimensions.spaceSm,
-            AppDimensions.spaceMd,
-            AppDimensions.spaceSm,
-          ),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
           child: Row(
             children: [
-              Expanded(child: _Organizer(ride: ride)),
+              AppAvatar(imageUrl: ride.organizerAvatarUrl, name: ride.organizerName, size: 30),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ride.organizerName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.labelLg.copyWith(color: tokens.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 1),
+                    Row(
+                      children: [
+                        Icon(Icons.route_rounded, size: 13, color: tokens.textMuted),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            '${ride.distanceKm.toStringAsFixed(0)} km · $_going',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.bodySm.copyWith(color: tokens.textMuted),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(width: AppDimensions.spaceSm),
               RideSpotsPill(ride: ride),
             ],
@@ -98,62 +131,131 @@ class RideCard extends StatelessWidget {
   }
 
   Widget _buildStandard(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = context.appColors.textSecondary;
+    final tokens = context.appColors;
+    if (compact) {
+      // A carousel card: just enough to decide whether to tap.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 120,
+            width: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AppNetworkImage(url: ride.imageUrl, fallbackIcon: ride.rideType.icon),
+                Positioned(top: 10, left: 10, child: RideDifficultyBadge(difficulty: ride.difficulty)),
+                if (_status(ride) case final status?)
+                  Positioned(top: 10, right: 10, child: _StatusBadge(status: status)),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ride.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.titleMd.copyWith(color: tokens.textPrimary, fontSize: 15.5, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 4),
+                Text(_when, style: AppTextStyles.bodySm.copyWith(color: tokens.textMuted, fontSize: 12.5)),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _going,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.labelSm.copyWith(color: tokens.textSecondary, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.spaceXs),
+                    RideSpotsPill(ride: ride, height: 22),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    // The full-width list card.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          height: compact ? 120 : 150,
+          height: 150,
           width: double.infinity,
           child: Stack(
             fit: StackFit.expand,
             children: [
               AppNetworkImage(url: ride.imageUrl, fallbackIcon: ride.rideType.icon),
-              Positioned(top: 10, left: 10, child: RideDifficultyBadge(difficulty: ride.difficulty)),
-              if (_status(ride) case final status?) Positioned(top: 10, right: 10, child: _StatusBadge(status: status)),
+              const _BottomScrim(),
+              Positioned(top: 12, left: 12, child: RideDifficultyBadge(difficulty: ride.difficulty)),
+              if (_status(ride) case final status?) Positioned(top: 12, right: 12, child: _StatusBadge(status: status)),
+              Positioned(
+                left: 14,
+                right: 14,
+                bottom: 12,
+                child: Row(
+                  children: [
+                    const Icon(Icons.calendar_today_rounded, size: 14, color: Colors.white),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        _when,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.labelSm.copyWith(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    _RideStats(ride: ride, color: Colors.white),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
         Padding(
-          padding: EdgeInsets.all(compact ? AppDimensions.spaceSm : AppDimensions.spaceMd),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(ride.title, style: theme.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 6),
-              _MetaLine(
-                icon: Icons.schedule_rounded,
-                label: '${ride.date.relativeDayLabel} · ${ride.date.toTime}',
-                color: muted,
+              Text(
+                ride.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.titleLg.copyWith(color: tokens.textPrimary, fontWeight: FontWeight.w800, fontSize: 17),
               ),
-              const SizedBox(height: 3),
-              _MetaLine(icon: Icons.place_outlined, label: ride.meetingPoint, color: muted),
-              SizedBox(height: compact ? AppDimensions.spaceSm : AppDimensions.spaceSm + 2),
-              if (compact)
-                Row(
-                  children: [
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: _RideStats(ride: ride),
-                      ),
+              const SizedBox(height: 4),
+              _MetaLine(icon: Icons.place_outlined, label: ride.meetingPoint, color: tokens.textMuted),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  AppAvatar(imageUrl: ride.organizerAvatarUrl, name: ride.organizerName, size: 26),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      ride.organizerName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.labelSm.copyWith(color: tokens.textSecondary, fontSize: 12.5),
                     ),
-                    const SizedBox(width: AppDimensions.spaceXs),
-                    RideSpotsPill(ride: ride),
-                  ],
-                )
-              else ...[
-                Row(
-                  children: [
-                    Expanded(child: _Organizer(ride: ride)),
-                    _RideStats(ride: ride),
-                  ],
-                ),
-                const SizedBox(height: AppDimensions.spaceSm),
-                _SpotsBar(ride: ride),
-              ],
+                  ),
+                  Text(
+                    '${ride.participantCount}/${ride.maxParticipants}',
+                    style: AppTextStyles.labelSm.copyWith(color: tokens.textSecondary, fontSize: 12.5, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(width: 10),
+                  RideSpotsPill(ride: ride, height: 24),
+                ],
+              ),
             ],
           ),
         ),
@@ -189,24 +291,26 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
+      height: 28,
+      padding: const EdgeInsets.fromLTRB(8, 0, 11, 0),
       decoration: BoxDecoration(
         color: status.color,
         borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
+        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 2))],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(status.icon, size: 14, color: Colors.white),
           const SizedBox(width: 4),
-          Text(status.label, style: AppTextStyles.labelSm.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(status.label, style: AppTextStyles.labelSm.copyWith(color: Colors.white, fontWeight: FontWeight.w800, height: 1)),
         ],
       ),
     );
   }
 }
 
-/// Solid light pill with a colored dot, readable on any photo.
+/// Frosted pill with a colored dot, readable on any photo.
 class RideDifficultyBadge extends StatelessWidget {
   final RideDifficulty difficulty;
 
@@ -214,117 +318,21 @@ class RideDifficultyBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: difficulty.color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            difficulty.label,
-            style: AppTextStyles.labelSm.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
-          ),
-        ],
-      ),
-    );
+    return GlassPill(label: difficulty.label, dotColor: difficulty.color, textColor: difficulty.color);
   }
 }
 
 /// "4 spots left", "2 spots left" (amber, filling up) or "Full".
 class RideSpotsPill extends StatelessWidget {
   final Ride ride;
+  final double height;
 
-  const RideSpotsPill({super.key, required this.ride});
-
-  @override
-  Widget build(BuildContext context) {
-    final (label, color) = _spots(ride, isDark: Theme.of(context).brightness == Brightness.dark);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
-      ),
-      child: Text(label, style: AppTextStyles.labelSm.copyWith(color: color, fontWeight: FontWeight.w700)),
-    );
-  }
-}
-
-(String, Color) _spots(Ride ride, {required bool isDark}) {
-  final left = math.max(0, ride.maxParticipants - ride.participantCount);
-  if (ride.isFull) return ('Full', isDark ? AppColors.error : AppColors.errorDark);
-  if (left <= 3) return ('$left spot${left == 1 ? '' : 's'} left', isDark ? AppColors.warning : AppColors.warningDark);
-  return ('$left spots left', isDark ? AppColors.success : AppColors.successDark);
-}
-
-/// How full the ride is: "11 of 15 going" over a thin bar.
-class _SpotsBar extends StatelessWidget {
-  final Ride ride;
-
-  const _SpotsBar({required this.ride});
+  const RideSpotsPill({super.key, required this.ride, this.height = 26});
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.appColors;
-    final (label, color) = _spots(ride, isDark: Theme.of(context).brightness == Brightness.dark);
-    final fill = ride.maxParticipants == 0 ? 0.0 : (ride.participantCount / ride.maxParticipants).clamp(0.0, 1.0);
-    return Column(
-      children: [
-        Row(
-          children: [
-            Text(
-              '${ride.participantCount} of ${ride.maxParticipants} going',
-              style: AppTextStyles.labelSm.copyWith(color: tokens.textSecondary),
-            ),
-            const Spacer(),
-            Text(label, style: AppTextStyles.labelSm.copyWith(color: color, fontWeight: FontWeight.w700)),
-          ],
-        ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
-          child: LinearProgressIndicator(
-            value: fill,
-            minHeight: 5,
-            color: color,
-            backgroundColor: tokens.surfaceAlt,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Organizer extends StatelessWidget {
-  final Ride ride;
-
-  const _Organizer({required this.ride});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        AppAvatar(imageUrl: ride.organizerAvatarUrl, name: ride.organizerName, size: 24),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            ride.organizerName,
-            style: AppTextStyles.labelSm.copyWith(color: context.appColors.textPrimary),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
+    final left = math.max(0, ride.maxParticipants - ride.participantCount);
+    return StatusPill.spots(ride.isFull ? 0 : left, height: height);
   }
 }
 
