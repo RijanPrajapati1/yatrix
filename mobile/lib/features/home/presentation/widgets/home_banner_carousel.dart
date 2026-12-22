@@ -144,6 +144,7 @@ class _BannerCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: '${banner.title}. ${banner.subtitle} ${banner.ctaLabel}',
+      onTap: banner.onTap,
       excludeSemantics: true,
       child: Material(
         borderRadius: radius,

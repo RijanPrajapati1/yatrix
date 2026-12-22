@@ -73,6 +73,7 @@ class HomeHeader extends StatelessWidget {
                     Semantics(
                       button: true,
                       label: 'Your profile',
+                      onTap: onAvatarTap,
                       excludeSemantics: true,
                       child: GestureDetector(
                         onTap: onAvatarTap,
@@ -186,6 +187,7 @@ class _CategoryTab extends StatelessWidget {
       selected: selected,
       button: true,
       label: '${category.label} dashboard',
+      onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,

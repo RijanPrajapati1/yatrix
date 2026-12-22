@@ -110,9 +110,11 @@ class _CreateButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Tooltip(
         message: label,
+        excludeFromSemantics: true,
         child: Semantics(
           button: true,
           label: label,
+          onTap: onTap,
           excludeSemantics: true,
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -161,6 +163,7 @@ class _NavItem extends StatelessWidget {
       selected: selected,
       button: true,
       label: item.label,
+      onTap: onTap,
       excludeSemantics: true,
       child: InkResponse(
         onTap: onTap,

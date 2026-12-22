@@ -309,9 +309,11 @@ class BrandBarButton extends StatelessWidget {
     final label = badgeCount > 0 ? '$tooltip, $badgeCount unread' : tooltip;
     return Tooltip(
       message: label,
+      excludeFromSemantics: true,
       child: Semantics(
         button: true,
         label: label,
+        onTap: onPressed,
         excludeSemantics: true,
         child: SizedBox(
           width: 44,
@@ -395,9 +397,11 @@ class GlassIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
+      excludeFromSemantics: true,
       child: Semantics(
         button: true,
         label: tooltip,
+        onTap: onPressed,
         excludeSemantics: true,
         child: ClipOval(
           child: BackdropFilter(
