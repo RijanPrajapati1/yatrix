@@ -256,15 +256,11 @@ class _CreateRideScreenState extends ConsumerState<CreateRideScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                // IntrinsicWidth: AppChip fills the width it is offered, and a
-                // Wrap offers the whole row.
                 for (final type in _category.rideTypes)
-                  IntrinsicWidth(
-                    child: AppChip(
-                      label: type.label,
-                      selected: type == _rideType,
-                      onTap: () => setState(() => _rideType = type),
-                    ),
+                  AppChip(
+                    label: type.label,
+                    selected: type == _rideType,
+                    onTap: () => setState(() => _rideType = type),
                   ),
               ],
             ),

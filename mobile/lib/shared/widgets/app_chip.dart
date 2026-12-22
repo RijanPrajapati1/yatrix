@@ -53,9 +53,10 @@ class AppChip extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Container(
+            // No alignment here: that would make the chip fill any width it
+            // is offered (inside a Wrap or Column); it hugs its label.
             height: 40,
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            alignment: Alignment.center,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

@@ -18,7 +18,7 @@ import '../../../../shared/widgets/loading_widget.dart';
 import '../../domain/entities/user_profile.dart';
 import '../providers/profile_providers.dart';
 import '../widgets/avatar_picker.dart';
-import '../widgets/segmented_tabs.dart';
+import '../../../../shared/widgets/segmented_tabs.dart';
 
 class EditProfileScreen extends ConsumerWidget {
   const EditProfileScreen({super.key});
@@ -282,14 +282,11 @@ class _RideTypePicker extends StatelessWidget {
             runSpacing: 8,
             children: [
               for (final type in category.rideTypes)
-                // AppChip fills any bounded width; keep it to its label.
-                IntrinsicWidth(
-                  child: AppChip(
-                    label: type.label,
-                    icon: type == selected ? Icons.check_rounded : null,
-                    selected: type == selected,
-                    onTap: () => onChanged(type),
-                  ),
+                AppChip(
+                  label: type.label,
+                  icon: type == selected ? Icons.check_rounded : null,
+                  selected: type == selected,
+                  onTap: () => onChanged(type),
                 ),
             ],
           ),

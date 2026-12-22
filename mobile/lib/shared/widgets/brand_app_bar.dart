@@ -88,7 +88,10 @@ class BrandAppBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final top = MediaQuery.paddingOf(context).top;
-    final canPop = Navigator.of(context).canPop();
+    // The route itself, not the navigator: a sheet or dialog open over the
+    // screen makes the navigator poppable and would flip a tab's bar to a
+    // back button.
+    final canPop = ModalRoute.of(context)?.canPop ?? false;
     final showLeading = switch (leading) {
       BrandLeading.auto => canPop,
       BrandLeading.back || BrandLeading.close => true,
