@@ -18,7 +18,7 @@ class CommunityPreviewCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
         child: Padding(
-          padding: const EdgeInsets.all(AppDimensions.spaceMd),
+          padding: const EdgeInsets.all(14),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -31,7 +31,12 @@ class CommunityPreviewCard extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(post.userName, style: Theme.of(context).textTheme.titleMedium),
+                          child: Text(
+                            post.userName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 14, fontWeight: FontWeight.w800),
+                          ),
                         ),
                         Text(post.time.timeAgo, style: Theme.of(context).textTheme.bodySmall),
                       ],
@@ -41,7 +46,10 @@ class CommunityPreviewCard extends StatelessWidget {
                       post.text,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
+                        height: 1.45,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Row(

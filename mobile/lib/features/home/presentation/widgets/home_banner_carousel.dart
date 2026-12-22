@@ -5,7 +5,7 @@ import '../../../../app/theme/app_colors_ext.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/enums/dashboard_category.dart';
-import '../../../../shared/widgets/mountain_backdrop.dart';
+import '../../../../shared/widgets/brand_app_bar.dart';
 
 class HomeBanner {
   final IconData icon;
@@ -47,7 +47,7 @@ List<HomeBanner> homeBannersFor(
       title: 'Plan your next $singular',
       subtitle: 'Pick a route and a date. Riders nearby can ask to join you.',
       ctaLabel: 'Create a $singular',
-      gradient: AppColors.heroGradient,
+      gradient: const [AppColors.primaryBright, AppColors.primaryDark],
       onTap: onCreate,
     ),
     HomeBanner(
@@ -55,7 +55,7 @@ List<HomeBanner> homeBannersFor(
       title: 'Find hidden gems',
       subtitle: 'Viewpoints, waterfalls and tea stops that locals share.',
       ctaLabel: 'Explore places',
-      gradient: const [AppColors.info, AppColors.infoDark],
+      gradient: const [Color(0xFF4C8EF2), AppColors.infoDark],
       onTap: onExplore,
     ),
     HomeBanner(
@@ -63,7 +63,7 @@ List<HomeBanner> homeBannersFor(
       title: 'Safety first',
       subtitle: _safetyTip(category),
       ctaLabel: 'See the checklist',
-      gradient: const [AppColors.secondary, AppColors.secondaryDark],
+      gradient: const [Color(0xFFFF8A5B), AppColors.secondaryDark],
       onTap: onSafety,
     ),
   ];
@@ -81,7 +81,7 @@ class HomeBannerCarousel extends StatefulWidget {
 }
 
 class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
-  final _controller = PageController(viewportFraction: 0.92);
+  final _controller = PageController(viewportFraction: 0.9);
   int _page = 0;
 
   @override
@@ -96,7 +96,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: 150,
+          height: 160,
           child: PageView.builder(
             controller: _controller,
             itemCount: widget.banners.length,
@@ -104,13 +104,13 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
             itemBuilder: (context, index) {
               final banner = widget.banners[index];
               return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: _BannerCard(banner: banner),
               );
             },
           ),
         ),
-        const SizedBox(height: AppDimensions.spaceSm),
+        const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(widget.banners.length, (i) {
@@ -118,10 +118,10 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
             return AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: active ? 18 : 6,
+              width: active ? 20 : 6,
               height: 6,
               decoration: BoxDecoration(
-                color: active ? AppColors.primary : context.appColors.border,
+                color: active ? AppColors.accent : context.appColors.inactiveDot,
                 borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
               ),
             );
@@ -139,71 +139,91 @@ class _BannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(AppDimensions.radiusLg);
-    return Material(
-      borderRadius: radius,
-      clipBehavior: Clip.antiAlias,
-      child: Ink(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: banner.gradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
-        ),
-        child: InkWell(
-          onTap: banner.onTap,
-          child: Stack(
-            children: [
-              const Positioned.fill(child: MountainBackdrop(height: 0.45)),
-              Positioned(
-                right: -12,
-                top: -10,
-                child: Icon(banner.icon, size: 110, color: Colors.white.withValues(alpha: 0.14)),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(AppDimensions.spaceMd),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      banner.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.titleLg.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 4),
-                    SizedBox(
-                      width: 240,
-                      child: Text(
-                        banner.subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySm.copyWith(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+    final radius = BorderRadius.circular(24);
+    final deep = banner.gradient.last;
+    return Semantics(
+      button: true,
+      label: '${banner.title}. ${banner.subtitle} ${banner.ctaLabel}',
+      excludeSemantics: true,
+      child: Material(
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: banner.gradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
+          ),
+          child: InkWell(
+            onTap: banner.onTap,
+            child: Stack(
+              children: [
+                const Positioned(right: -40, top: -50, child: BrandGlow(size: 200, opacity: 0.28)),
+                const Positioned(right: 0, bottom: 0, width: 210, height: 84, child: BrandRidge(opacity: 0.22)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Text(
-                            banner.ctaLabel,
-                            style: AppTextStyles.labelSm.copyWith(color: banner.gradient.last, fontWeight: FontWeight.w800),
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(banner.icon, color: Colors.white, size: 20),
                           ),
-                          const SizedBox(width: 4),
-                          Icon(Icons.arrow_forward_rounded, color: banner.gradient.last, size: 15),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              banner.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.titleLg.copyWith(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: -0.4),
+                            ),
+                          ),
                         ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: 270,
+                        child: Text(
+                          banner.subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodySm.copyWith(
+                            color: Colors.white.withValues(alpha: 0.94),
+                            fontSize: 13.5,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      const Spacer(),
+                      Container(
+                        height: 34,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              banner.ctaLabel,
+                              style: AppTextStyles.labelSm.copyWith(color: deep, fontSize: 13, fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(Icons.chevron_right_rounded, color: deep, size: 18),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
