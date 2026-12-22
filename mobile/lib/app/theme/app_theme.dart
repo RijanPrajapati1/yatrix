@@ -28,7 +28,9 @@ class AppTheme {
       seedColor: AppColors.primary,
       brightness: brightness,
     ).copyWith(
-      primary: AppColors.primary,
+      // On dark surfaces the deep brand teal is too dim to read as text or
+      // an icon; the brighter logo teal carries links and accents there.
+      primary: isDark ? AppColors.primaryBright : AppColors.primary,
       onPrimary: Colors.white,
       secondary: AppColors.secondary,
       onSecondary: Colors.white,
@@ -47,13 +49,16 @@ class AppTheme {
       dividerColor: border,
       splashFactory: InkRipple.splashFactory,
       extensions: [tokens],
+      // Plain AppBars are rare (the brand curve is the default); when one is
+      // used it reads as part of the brand: teal, white text.
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
+        backgroundColor: isDark ? AppColors.brandGradientDark[1] : AppColors.primaryDark,
+        foregroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        iconTheme: IconThemeData(color: textPrimary),
-        titleTextStyle: AppTextStyles.titleLg.copyWith(color: textPrimary, fontWeight: FontWeight.w800),
+        iconTheme: const IconThemeData(color: Colors.white),
+        titleTextStyle: AppTextStyles.titleLg.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
       ),
       // Cards float on a soft shadow; the hairline border keeps their edge
       // visible in dark mode, where shadows disappear.
@@ -98,15 +103,29 @@ class AppTheme {
           foregroundColor: textPrimary,
           minimumSize: const Size.fromHeight(AppDimensions.buttonHeight),
           textStyle: AppTextStyles.button,
-          side: BorderSide(color: border),
+          side: BorderSide(color: isDark ? border : AppColors.inputBorder, width: 1.2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
           ),
         ),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(64, AppDimensions.buttonHeight),
+          textStyle: AppTextStyles.button,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+          ),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+      ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: isDark ? AppColors.primaryBright : AppColors.primary,
           textStyle: AppTextStyles.button,
         ),
       ),
@@ -160,7 +179,8 @@ class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: tokens.surfaceAlt,
         labelStyle: AppTextStyles.labelSm.copyWith(color: textPrimary),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        // At least 40 px tall so chips are easy to hit.
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
         ),
@@ -169,6 +189,9 @@ class AppTheme {
       dividerTheme: DividerThemeData(color: tokens.divider, thickness: 1, space: 1),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: border,
+        dragHandleSize: const Size(40, 5),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
         ),
@@ -183,6 +206,8 @@ class AppTheme {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
+        titleTextStyle: AppTextStyles.titleLg.copyWith(color: textPrimary, fontWeight: FontWeight.w800),
+        contentTextStyle: AppTextStyles.bodyLg.copyWith(color: textSecondary),
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
@@ -215,9 +240,9 @@ class AppTheme {
         subtitleTextStyle: AppTextStyles.bodySm.copyWith(color: textSecondary),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: AppColors.primary,
+        labelColor: isDark ? AppColors.primaryBright : AppColors.primaryDark,
         unselectedLabelColor: textSecondary,
-        indicatorColor: AppColors.primary,
+        indicatorColor: AppColors.accent,
         indicatorSize: TabBarIndicatorSize.label,
         dividerColor: border,
         labelStyle: AppTextStyles.labelLg.copyWith(fontWeight: FontWeight.w700),

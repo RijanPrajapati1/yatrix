@@ -107,3 +107,8 @@ extension AppColorsContext on BuildContext {
   /// Theme-aware surface/text/border tokens for the current brightness.
   AppColorsExt get appColors => Theme.of(this).extension<AppColorsExt>() ?? AppColorsExt.light;
 }
+
+extension AppColorsExtX on AppColorsExt {
+  /// Inactive carousel dots.
+  Color get inactiveDot => surface == AppColors.surface ? const Color(0xFFCFD8D6) : const Color(0xFF34434A);
+}
