@@ -13,7 +13,7 @@ import '../../../../shared/widgets/loading_widget.dart';
 import '../../../../shared/widgets/status_pill.dart';
 import '../../domain/entities/follow_connection.dart';
 import '../providers/profile_providers.dart';
-import 'segmented_tabs.dart';
+import '../../../../shared/widgets/segmented_tabs.dart';
 
 enum FollowListType { followers, following }
 

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_colors_ext.dart';
-import '../../../../app/theme/app_text_styles.dart';
+import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_colors_ext.dart';
+import '../../app/theme/app_text_styles.dart';
 
 /// One option of a [SegmentedTabs].
 class SegmentedTab<T> {

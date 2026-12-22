@@ -16,7 +16,7 @@ import '../../../../shared/widgets/loading_widget.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../../profile/domain/entities/user_profile.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
-import '../../../profile/presentation/widgets/segmented_tabs.dart';
+import '../../../../shared/widgets/segmented_tabs.dart';
 import '../providers/settings_providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
