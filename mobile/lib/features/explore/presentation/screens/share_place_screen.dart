@@ -5,7 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_dimensions.dart';
+import '../../../../app/theme/app_colors_ext.dart';
+import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/enums/dashboard_category.dart';
 import '../../../../core/enums/place_category.dart';
 import '../../../../core/location/location_service.dart';
@@ -13,12 +14,12 @@ import '../../../../core/location/reverse_geocoder.dart';
 import '../../../../core/utils/geo.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_card.dart';
-import '../../../../shared/widgets/app_dropdown.dart';
+import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_error_widget.dart';
+import '../../../../shared/widgets/brand_app_bar.dart';
 import '../../../../shared/widgets/loading_widget.dart';
 import '../../../../shared/widgets/app_text_field.dart';
-import '../../../../shared/widgets/section_header.dart';
+import '../../../../shared/widgets/status_pill.dart';
 import '../providers/explore_providers.dart';
 import '../../domain/entities/place.dart';
 import '../utils/error_message.dart';
@@ -206,151 +207,306 @@ class _SharePlaceScreenState extends ConsumerState<SharePlaceScreen> {
         // The map is not on screen yet; it will open at the location.
       }
     });
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? 'Edit place' : 'Share a place')),
+    return BrandScaffold(
+      title: _isEditing ? 'Edit place' : 'Share a place',
+      leading: BrandLeading.close,
+      bottomNavigationBar: _ActionBar(
+        child: AppButton(
+          label: _isEditing ? 'Save changes' : 'Share place',
+          icon: _isEditing ? Icons.check_rounded : Icons.send_outlined,
+          isLoading: _isSubmitting,
+          onPressed: _submit,
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(AppDimensions.spaceMd),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
           children: [
-            Text(
-              'Know a hidden gem? Pin it so other riders can find it.',
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: AppDimensions.spaceMd),
-            PlacePhotoPicker(photos: _photos, onChanged: (photos) => setState(() => _photos = photos)),
-            const SizedBox(height: AppDimensions.spaceLg),
-            // Every field sits on one white card so the form reads as a
-            // single unit against the grey page background.
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SectionHeader(padding: EdgeInsets.zero, title: 'The place'),
-                  const SizedBox(height: AppDimensions.spaceSm),
-                  AppTextField(
-                    label: 'Name',
-                    hint: 'e.g. Taudaha Lake',
-                    controller: _nameController,
-                    validator: (v) => Validators.required(v, field: 'Name'),
-                  ),
-                  const SizedBox(height: AppDimensions.spaceMd),
-                  AppDropdown<PlaceCategory>(
-                    label: 'Category',
-                    value: _category,
-                    items: PlaceCategory.values,
-                    labelBuilder: (c) => c.label,
-                    onChanged: (c) => setState(() => _category = c ?? _category),
-                  ),
-                  const SizedBox(height: AppDimensions.spaceMd),
-                  AppTextField(
-                    label: 'What makes it special?',
-                    hint: 'The view, the story, how to get there…',
-                    controller: _descriptionController,
-                    maxLines: 4,
-                    validator: (v) => Validators.required(v, field: 'Description'),
-                  ),
-                  const SizedBox(height: AppDimensions.spaceLg),
-                  const SectionHeader(padding: EdgeInsets.zero, title: 'Location'),
-                  const SizedBox(height: AppDimensions.spaceSm),
-                  AppTextField(
-                    label: 'Area',
-                    hint: 'e.g. Near Kirtipur, Kathmandu',
-                    controller: _locationController,
-                    onChanged: (value) {
-                      _areaEditedByUser = value.trim().isNotEmpty;
-                      _geocodeRequest++; // drop any lookup still in flight
-                    },
-                    prefixIcon: const Icon(Icons.location_on_outlined),
-                    validator: (v) => Validators.required(v, field: 'Area'),
-                  ),
-                  const SizedBox(height: AppDimensions.spaceSm),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-                    child: SizedBox(
-                      height: 240,
-                      child: PlaceMap(
-                        controller: _mapController,
-                        center: _pin ?? location.point,
-                        zoom: 12,
-                        userLocation: _me ?? (location.isApproximate ? null : location.point),
-                        pickedPoint: _pin,
-                        onMapTap: _setPin,
+            _IntroCard(editing: _isEditing),
+            const SizedBox(height: 20),
+            const _FieldLabel('Location'),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: SizedBox(
+                height: 200,
+                child: Stack(
+                  children: [
+                    PlaceMap(
+                      controller: _mapController,
+                      center: _pin ?? location.point,
+                      zoom: 12,
+                      userLocation: _me ?? (location.isApproximate ? null : location.point),
+                      pickedPoint: _pin,
+                      onMapTap: _setPin,
+                    ),
+                    Positioned(
+                      left: 10,
+                      right: 60,
+                      bottom: 10,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: IgnorePointer(
+                          child: GlassPill(
+                            icon: _pin == null ? Icons.touch_app_outlined : Icons.location_on_rounded,
+                            textColor: _pin == null ? AppColors.secondaryDark : AppColors.primaryDark,
+                            label: _pin == null
+                                ? 'Tap the map to drop a pin'
+                                : 'Pinned at ${_pin!.latitude.toStringAsFixed(5)}, ${_pin!.longitude.toStringAsFixed(5)}',
+                          ),
+                        ),
                       ),
                     ),
+                    Positioned(
+                      right: 10,
+                      top: 10,
+                      child: _LocateButton(locating: _locating, onPressed: _locating ? null : _useMyLocation),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            const _FieldLabel('Photos (optional)'),
+            PlacePhotoPicker(photos: _photos, onChanged: (photos) => setState(() => _photos = photos)),
+            const SizedBox(height: 24),
+            const _Caption('The place'),
+            AppTextField(
+              label: 'Name',
+              hint: 'e.g. Taudaha Lake',
+              controller: _nameController,
+              validator: (v) => Validators.required(v, field: 'Name'),
+            ),
+            const SizedBox(height: 16),
+            const _FieldLabel('Category'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final c in PlaceCategory.values)
+                  AppChip(
+                    label: c.label,
+                    icon: c.icon,
+                    selected: _category == c,
+                    onTap: () => setState(() => _category = c),
                   ),
-                  const SizedBox(height: AppDimensions.spaceXs),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _pin == null
-                              ? 'Tap the map to drop a pin'
-                              : 'Pinned at ${_pin!.latitude.toStringAsFixed(5)}, ${_pin!.longitude.toStringAsFixed(5)}',
-                          style: theme.textTheme.bodySmall?.copyWith(color: _pin == null ? AppColors.secondary : null),
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: _locating ? null : _useMyLocation,
-                        icon: _locating
-                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.my_location, size: 18),
-                        label: const Text("I'm here"),
-                      ),
-                    ],
+              ],
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              label: 'Area',
+              hint: 'e.g. Near Kirtipur, Kathmandu',
+              controller: _locationController,
+              onChanged: (value) {
+                _areaEditedByUser = value.trim().isNotEmpty;
+                _geocodeRequest++; // drop any lookup still in flight
+              },
+              prefixIcon: const Icon(Icons.location_on_outlined),
+              validator: (v) => Validators.required(v, field: 'Area'),
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              label: 'What makes it special?',
+              hint: 'The view, the story, how to get there…',
+              controller: _descriptionController,
+              maxLines: 4,
+              validator: (v) => Validators.required(v, field: 'Description'),
+            ),
+            const SizedBox(height: 24),
+            const _Caption('Tips for visitors'),
+            // Stacked, not side by side: real answers ("October to
+            // December, sunrise") do not fit in half the width.
+            AppTextField(
+              label: 'Best time to go',
+              hint: 'e.g. Sunrise, October to December',
+              controller: _bestTimeController,
+              prefixIcon: const Icon(Icons.wb_sunny_outlined),
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              label: 'Entry fee',
+              hint: 'e.g. Free, or Rs 100',
+              controller: _entryFeeController,
+              prefixIcon: const Icon(Icons.confirmation_number_outlined),
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              label: 'Local tips',
+              hint: 'Road condition, parking, food nearby…',
+              controller: _tipsController,
+              maxLines: 3,
+            ),
+            const SizedBox(height: 16),
+            const _FieldLabel('Good for'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final activity in DashboardCategory.values)
+                  AppChip(
+                    label: activity.label,
+                    icon: _activities.contains(activity) ? Icons.check_rounded : activity.icon,
+                    selected: _activities.contains(activity),
+                    onTap: () => setState(() {
+                      _activities.contains(activity) ? _activities.remove(activity) : _activities.add(activity);
+                    }),
                   ),
-                  const SizedBox(height: AppDimensions.spaceLg),
-                  const SectionHeader(padding: EdgeInsets.zero, title: 'Good for'),
-                  const SizedBox(height: AppDimensions.spaceSm),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final activity in DashboardCategory.values)
-                        FilterChip(
-                          avatar: Icon(activity.icon, size: 16),
-                          label: Text(activity.label),
-                          selected: _activities.contains(activity),
-                          onSelected: (selected) => setState(() {
-                            selected ? _activities.add(activity) : _activities.remove(activity);
-                          }),
-                        ),
-                    ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The tucked card at the top: what this form is for.
+class _IntroCard extends StatelessWidget {
+  final bool editing;
+
+  const _IntroCard({required this.editing});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Card(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+        child: Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.violet.withValues(alpha: 0.28) : AppColors.violetLight,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Icon(
+                editing ? Icons.edit_location_alt_outlined : Icons.add_location_alt_outlined,
+                color: isDark ? const Color(0xFFC3B4F5) : AppColors.violet,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    editing ? 'Keep it accurate' : 'Know a hidden gem?',
+                    style: AppTextStyles.titleMd.copyWith(color: tokens.textPrimary, fontSize: 15, fontWeight: FontWeight.w800),
                   ),
-                  const SizedBox(height: AppDimensions.spaceLg),
-                  const SectionHeader(padding: EdgeInsets.zero, title: 'Tips for visitors'),
-                  const SizedBox(height: AppDimensions.spaceSm),
-                  AppTextField(
-                    label: 'Best time to go',
-                    hint: 'e.g. Sunrise, October to December',
-                    controller: _bestTimeController,
-                    prefixIcon: const Icon(Icons.wb_sunny_outlined),
-                  ),
-                  const SizedBox(height: AppDimensions.spaceMd),
-                  AppTextField(
-                    label: 'Entry fee',
-                    hint: 'e.g. Free, or Rs 100',
-                    controller: _entryFeeController,
-                    prefixIcon: const Icon(Icons.confirmation_number_outlined),
-                  ),
-                  const SizedBox(height: AppDimensions.spaceMd),
-                  AppTextField(
-                    label: 'Local tips',
-                    hint: 'Road condition, parking, food nearby…',
-                    controller: _tipsController,
-                    maxLines: 3,
+                  const SizedBox(height: 2),
+                  Text(
+                    editing
+                        ? 'Your changes show for everyone on Explore.'
+                        : 'Pin it so other riders can find it.',
+                    style: AppTextStyles.bodyMd.copyWith(color: tokens.textMuted, fontSize: 13),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: AppDimensions.spaceLg),
-            AppButton(label: _isEditing ? 'Save changes' : 'Share place', icon: _isEditing ? Icons.check : Icons.send_outlined, isLoading: _isSubmitting, onPressed: _submit),
-            const SizedBox(height: AppDimensions.spaceLg),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  final String text;
+
+  const _FieldLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(text, style: Theme.of(context).textTheme.labelLarge),
+    );
+  }
+}
+
+/// Small uppercase heading over a group of fields.
+class _Caption extends StatelessWidget {
+  final String text;
+
+  const _Caption(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text.toUpperCase(),
+          style: AppTextStyles.caption.copyWith(
+            color: context.appColors.textMuted,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.9,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "I'm here": drops the pin at the rider's position.
+class _LocateButton extends StatelessWidget {
+  final bool locating;
+  final VoidCallback? onPressed;
+
+  const _LocateButton({required this.locating, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: "I'm here: use my location",
+      child: Material(
+        color: Colors.white,
+        shape: const CircleBorder(),
+        elevation: 4,
+        shadowColor: Colors.black38,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: SizedBox.square(
+            dimension: 44,
+            child: Center(
+              child: locating
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+                    )
+                  : const Icon(Icons.my_location_rounded, size: 21, color: AppColors.primary),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The submit button pinned above the keyboard / home indicator.
+class _ActionBar extends StatelessWidget {
+  final Widget child;
+
+  const _ActionBar({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appColors;
+    return Container(
+      decoration: BoxDecoration(
+        color: tokens.surface,
+        border: Border(top: BorderSide(color: tokens.divider)),
+        boxShadow: const [BoxShadow(color: AppColors.shadow, blurRadius: 16, offset: Offset(0, -4))],
+      ),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(context).bottom),
+      child: child,
     );
   }
 }
@@ -365,9 +521,11 @@ class EditPlaceScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final placeAsync = ref.watch(placeDetailsProvider(placeId));
     return placeAsync.when(
-      loading: () => Scaffold(appBar: AppBar(), body: const LoadingWidget()),
-      error: (e, st) => Scaffold(
-        appBar: AppBar(),
+      loading: () => const BrandScaffold(title: 'Edit place', leading: BrandLeading.close, tuck: false, body: LoadingWidget()),
+      error: (e, st) => BrandScaffold(
+        title: 'Edit place',
+        leading: BrandLeading.close,
+        tuck: false,
         body: AppErrorWidget(message: errorMessage(e), onRetry: () => ref.invalidate(placeDetailsProvider(placeId))),
       ),
       data: (place) => SharePlaceScreen(place: place),
