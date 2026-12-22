@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/utils/validators.dart';
 
 /// Asks for one line (or a short paragraph) of text. Pops the trimmed text, or
@@ -74,14 +75,20 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
 
   @override
   Widget build(BuildContext context) {
+    // Two equal 48 px buttons side by side, as on every dialog in the redesign.
+    const buttonSize = Size(0, 48);
     return AlertDialog(
       title: Text(widget.title),
+      titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+      contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+      actionsPadding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
       content: Form(
         key: _formKey,
         child: TextFormField(
           controller: _controller,
           autofocus: true,
           maxLines: widget.multiline ? 5 : 1,
+          minLines: widget.multiline ? 3 : 1,
           maxLength: widget.multiline ? 4000 : 200,
           textCapitalization: TextCapitalization.sentences,
           // Enter adds a new line in a note; on a single line it confirms.
@@ -92,8 +99,23 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: _submit, child: Text(widget.confirmLabel)),
+        Row(children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => Navigator.pop(context),
+              style: OutlinedButton.styleFrom(minimumSize: buttonSize),
+              child: const Text('Cancel'),
+            ),
+          ),
+          const SizedBox(width: AppDimensions.spaceSm - 2),
+          Expanded(
+            child: FilledButton(
+              onPressed: _submit,
+              style: FilledButton.styleFrom(minimumSize: buttonSize),
+              child: Text(widget.confirmLabel),
+            ),
+          ),
+        ]),
       ],
     );
   }

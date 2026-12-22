@@ -135,7 +135,9 @@ void main() {
 
       final markers = tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers;
       expect(markers.map((m) => m.point.latitude), contains(28.0));
-      expect(find.text('Pause route recording'), findsOneWidget);
+      // Recording is a switch that is on; turning it off pauses recording.
+      expect(find.text('Record route'), findsOneWidget);
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
       expect(find.text('Recording in the background with low battery use.'), findsOneWidget);
       expect(find.byTooltip('My location'), findsOneWidget);
     });
