@@ -174,6 +174,11 @@ class AppTheme {
           borderSide: const BorderSide(color: AppColors.error, width: 1.2),
         ),
         hintStyle: AppTextStyles.bodyMd.copyWith(color: tokens.textMuted),
+        // The base red is too pale for small text; the deep shade passes AA.
+        errorStyle: AppTextStyles.bodySm.copyWith(
+          color: isDark ? AppColors.error : AppColors.errorDark,
+          fontWeight: FontWeight.w600,
+        ),
         labelStyle: AppTextStyles.bodyMd.copyWith(color: textSecondary),
       ),
       chipTheme: ChipThemeData(
