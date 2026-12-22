@@ -35,16 +35,37 @@ class AppButton extends StatelessWidget {
             ],
           );
 
+    final enabled = !isLoading && onPressed != null;
     // The theme's minimumSize is full-width; drop that when not expanding so the
-    // button can sit inside a Row without unbounded-width layout errors.
+    // button can sit inside a Row without unbounded-width layout errors. The
+    // button itself is transparent so the brand gradient behind it shows.
     final button = ElevatedButton(
       onPressed: isLoading ? null : onPressed,
-      style: expand
-          ? null
-          : ElevatedButton.styleFrom(minimumSize: const Size(64, AppDimensions.buttonHeight)),
+      style: ElevatedButton.styleFrom(
+        minimumSize: expand ? null : const Size(64, AppDimensions.buttonHeight),
+        backgroundColor: Colors.transparent,
+        shadowColor: Colors.transparent,
+        disabledBackgroundColor: isLoading ? Colors.transparent : null,
+      ),
       child: child,
     );
-    return expand ? SizedBox(width: double.infinity, child: button) : button;
+    final decorated = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+        gradient: enabled || isLoading
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: AppColors.buttonGradient,
+              )
+            : null,
+        boxShadow: enabled
+            ? const [BoxShadow(color: AppColors.shadowBrand, blurRadius: 18, offset: Offset(0, 8), spreadRadius: -8)]
+            : null,
+      ),
+      child: button,
+    );
+    return expand ? SizedBox(width: double.infinity, child: decorated) : decorated;
   }
 }
 
@@ -95,7 +116,7 @@ class AppTextButtonDanger extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton(
       onPressed: onPressed,
-      style: TextButton.styleFrom(foregroundColor: AppColors.error),
+      style: TextButton.styleFrom(foregroundColor: AppColors.errorDark),
       child: Text(label),
     );
   }
