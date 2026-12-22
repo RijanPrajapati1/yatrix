@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/enums/dashboard_category.dart';
 import '../../../../core/enums/ride_enums.dart';
 import '../../../../shared/widgets/app_chip.dart';
@@ -23,10 +22,10 @@ class RideFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 40,
+      height: 44,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppDimensions.spaceMd),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
         children: [
           for (final type in category.rideTypes) ...[
             AppChip(
@@ -37,12 +36,12 @@ class RideFilterBar extends StatelessWidget {
             ),
             const SizedBox(width: 8),
           ],
-          Container(margin: const EdgeInsets.symmetric(horizontal: 4), width: 1, color: Theme.of(context).dividerColor),
+          Container(margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 8), width: 1, color: Theme.of(context).dividerColor),
           const SizedBox(width: 8),
           for (final difficulty in RideDifficulty.values) ...[
             AppChip(
               label: difficulty.label,
-              color: difficulty.color,
+              dotColor: difficulty.color,
               selected: filters.difficulty == difficulty,
               onTap: () => onDifficultyChanged(filters.difficulty == difficulty ? null : difficulty),
             ),
