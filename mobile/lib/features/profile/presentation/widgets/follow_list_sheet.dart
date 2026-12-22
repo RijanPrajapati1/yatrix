@@ -3,17 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
-import '../../../../app/theme/app_dimensions.dart';
+import '../../../../app/theme/app_colors_ext.dart';
+import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../shared/widgets/app_avatar.dart';
 import '../../../../shared/widgets/app_error_widget.dart';
+import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/loading_widget.dart';
-import '../../../../shared/widgets/user_tile.dart';
+import '../../../../shared/widgets/status_pill.dart';
 import '../../domain/entities/follow_connection.dart';
 import '../providers/profile_providers.dart';
+import 'segmented_tabs.dart';
 
 enum FollowListType { followers, following }
 
-/// Shows a rider's followers or the riders they follow in a bottom sheet.
+/// Shows a rider's followers and the riders they follow in a bottom sheet,
+/// opened on [type]; a segmented control switches between the two.
 Future<void> showFollowListSheet(BuildContext context, {required String userId, required FollowListType type}) {
   return showModalBottomSheet<void>(
     context: context,
@@ -21,6 +26,15 @@ Future<void> showFollowListSheet(BuildContext context, {required String userId, 
     showDragHandle: true,
     builder: (_) => FollowListSheet(userId: userId, type: type),
   );
+}
+
+/// One paginated list (followers or following) and how far it has loaded.
+class _FollowPage {
+  final items = <FollowConnection>[];
+  String? cursor;
+  bool hasMore = true;
+  bool isLoading = false;
+  String? error;
 }
 
 class FollowListSheet extends ConsumerStatefulWidget {
@@ -34,99 +48,118 @@ class FollowListSheet extends ConsumerStatefulWidget {
 }
 
 class _FollowListSheetState extends ConsumerState<FollowListSheet> {
-  final _items = <FollowConnection>[];
-  String? _cursor;
-  bool _hasMore = true;
-  bool _isLoading = false;
-  String? _error;
+  late FollowListType _type = widget.type;
+  final _pages = {for (final type in FollowListType.values) type: _FollowPage()};
 
   @override
   void initState() {
     super.initState();
-    _loadMore();
+    _loadMore(_type);
   }
 
-  Future<void> _loadMore() async {
-    if (_isLoading || !_hasMore) return;
+  void _select(FollowListType type) {
+    if (type == _type) return;
+    setState(() => _type = type);
+    final page = _pages[type]!;
+    if (page.items.isEmpty && page.error == null) _loadMore(type);
+  }
+
+  Future<void> _loadMore(FollowListType type) async {
+    final page = _pages[type]!;
+    if (page.isLoading || !page.hasMore) return;
     setState(() {
-      _isLoading = true;
-      _error = null;
+      page.isLoading = true;
+      page.error = null;
     });
     try {
       final repository = ref.read(userRepositoryProvider);
-      final page = widget.type == FollowListType.followers
-          ? await repository.getFollowers(widget.userId, cursor: _cursor)
-          : await repository.getFollowing(widget.userId, cursor: _cursor);
+      final result = type == FollowListType.followers
+          ? await repository.getFollowers(widget.userId, cursor: page.cursor)
+          : await repository.getFollowing(widget.userId, cursor: page.cursor);
       if (!mounted) return;
       setState(() {
-        _items.addAll(page.items);
-        _cursor = page.nextCursor;
-        _hasMore = page.hasMore;
+        page.items.addAll(result.items);
+        page.cursor = result.nextCursor;
+        page.hasMore = result.hasMore;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = e is AppException ? e.message : 'Something went wrong. Please try again.');
+      setState(() => page.error = e is AppException ? e.message : 'Something went wrong. Please try again.');
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() => page.isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.type == FollowListType.followers ? 'Followers' : 'Following';
     return SafeArea(
       child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.6,
+        height: MediaQuery.sizeOf(context).height * 0.62,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppDimensions.spaceMd),
-              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Semantics(
+                header: true,
+                label: _type == FollowListType.followers ? 'Followers' : 'Following',
+                child: SegmentedTabs<FollowListType>(
+                  tabs: const [
+                    SegmentedTab(value: FollowListType.followers, label: 'Followers'),
+                    SegmentedTab(value: FollowListType.following, label: 'Following'),
+                  ],
+                  selected: _type,
+                  onChanged: _select,
+                ),
+              ),
             ),
-            const SizedBox(height: AppDimensions.spaceSm),
-            Expanded(child: _buildList(context)),
+            const SizedBox(height: 8),
+            Expanded(child: _buildList(context, _pages[_type]!)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildList(BuildContext context) {
-    if (_items.isEmpty) {
-      if (_error != null) return AppErrorWidget(message: _error!, onRetry: _loadMore);
-      if (_isLoading) return const LoadingWidget();
-      return Center(
-        child: Text(
-          widget.type == FollowListType.followers ? 'No followers yet.' : 'Not following anyone yet.',
-          style: Theme.of(context).textTheme.bodyMedium,
+  Widget _buildList(BuildContext context, _FollowPage page) {
+    final type = _type;
+    if (page.items.isEmpty) {
+      if (page.error != null) return AppErrorWidget(message: page.error!, onRetry: () => _loadMore(type));
+      if (page.isLoading || page.hasMore) return const LoadingWidget();
+      return SingleChildScrollView(
+        child: EmptyState(
+          icon: Icons.people_outline_rounded,
+          title: type == FollowListType.followers ? 'No followers yet.' : 'Not following anyone yet.',
+          message: type == FollowListType.followers
+              ? 'Riders who follow this profile show up here.'
+              : 'Riders this profile follows show up here.',
         ),
       );
     }
+    final tokens = context.appColors;
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
-        if (n.metrics.extentAfter < 200) _loadMore();
+        if (n.metrics.extentAfter < 200) _loadMore(type);
         return false;
       },
-      child: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: AppDimensions.spaceMd),
-        itemCount: _items.length + (_hasMore || _error != null ? 1 : 0),
+      child: ListView.separated(
+        key: PageStorageKey(type),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+        itemCount: page.items.length + (page.hasMore || page.error != null ? 1 : 0),
+        separatorBuilder: (_, _) => Divider(height: 1, indent: 56, color: tokens.divider),
         itemBuilder: (context, index) {
-          if (index == _items.length) {
-            if (_error != null) {
-              return TextButton(onPressed: _loadMore, child: Text('$_error Tap to retry.'));
+          if (index == page.items.length) {
+            if (page.error != null) {
+              return TextButton(onPressed: () => _loadMore(type), child: Text('${page.error} Tap to retry.'));
             }
             return const Padding(
-              padding: EdgeInsets.all(AppDimensions.spaceSm),
+              padding: EdgeInsets.all(12),
               child: Center(child: CircularProgressIndicator()),
             );
           }
-          final rider = _items[index];
-          return UserTile(
-            avatarUrl: rider.avatarUrl,
-            name: rider.name,
-            subtitle: rider.location,
-            trailing: rider.isFollowing ? const Icon(Icons.check, size: 18) : null,
+          final rider = page.items[index];
+          return _RiderRow(
+            rider: rider,
             onTap: () {
               final router = GoRouter.of(context);
               Navigator.of(context).pop();
@@ -134,6 +167,58 @@ class _FollowListSheetState extends ConsumerState<FollowListSheet> {
             },
           );
         },
+      ),
+    );
+  }
+}
+
+class _RiderRow extends StatelessWidget {
+  final FollowConnection rider;
+  final VoidCallback onTap;
+
+  const _RiderRow({required this.rider, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appColors;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 64),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            children: [
+              AppAvatar(imageUrl: rider.avatarUrl, name: rider.name, size: 44),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      rider.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.titleMd.copyWith(color: tokens.textPrimary, fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
+                    if (rider.location.isNotEmpty)
+                      Text(
+                        rider.location,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodySm.copyWith(color: tokens.textMuted, fontSize: 12.5),
+                      ),
+                  ],
+                ),
+              ),
+              if (rider.isFollowing) ...[
+                const SizedBox(width: 10),
+                const StatusPill(label: 'Following', tone: PillTone.teal, icon: Icons.check_rounded, height: 28),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
