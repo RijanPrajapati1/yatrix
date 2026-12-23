@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Pencil, Trash2, UsersRound } from 'lucide-react';
+import Link from 'next/link';
+import { Eye, Pencil, Trash2, UsersRound } from 'lucide-react';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/shared/ui/dropdown-menu';
 import { TD, TH, THead, TR, Table } from '@/shared/components/data-table';
 import { RowActions } from '@/shared/components/row-actions';
@@ -13,7 +14,7 @@ import { ListBody } from './list-body';
 import { Thumb } from './thumb';
 import { useRemoveFlow } from './use-remove-flow';
 
-const GROUP_FIELDS: FieldSpec[] = [
+export const GROUP_FIELDS: FieldSpec[] = [
   { key: 'name', label: 'Name', kind: 'text', max: 80, required: true },
   { key: 'description', label: 'Description', kind: 'textarea', max: 1000, required: true },
 ];
@@ -50,13 +51,13 @@ export function GroupsScreen() {
             {list.items.map((g) => (
               <TR key={g.id}>
                 <TD className="min-w-64">
-                  <div className="flex items-center gap-3">
+                  <Link href={`/content/groups/${g.id}`} className="group flex items-center gap-3">
                     <Thumb src={g.coverImageUrl} className="size-10" fallback={UsersRound} />
                     <div className="min-w-0">
-                      <div className="truncate font-medium">{g.name}</div>
+                      <div className="truncate font-medium group-hover:underline">{g.name}</div>
                       <div className="line-clamp-1 text-xs text-muted">{g.description || 'No description'}</div>
                     </div>
-                  </div>
+                  </Link>
                 </TD>
                 <TD className="tabular text-right">{formatNumber(g.memberCount)}</TD>
                 <TD className="hidden md:table-cell">{g.organizerName}</TD>
@@ -64,6 +65,11 @@ export function GroupsScreen() {
                 <TD className="hidden whitespace-nowrap text-muted lg:table-cell">{formatDate(g.createdAt)}</TD>
                 <TD className="text-right">
                   <RowActions label={`Actions for ${g.name}`}>
+                    <DropdownMenuItem asChild>
+                      <Link href={`/content/groups/${g.id}`}>
+                        <Eye /> Members and chat
+                      </Link>
+                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => setEditing(g)}>
                       <Pencil /> Edit group
                     </DropdownMenuItem>

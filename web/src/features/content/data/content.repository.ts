@@ -1,6 +1,7 @@
 import { apiRequest } from '@/core/http/api-client';
 import type { Page } from '@/core/http/page';
-import type { Group } from '../domain/group';
+import type { AdminGroupMessage, Group, GroupMember } from '../domain/group';
+import type { AdminJourney, AdminJourneyDetail, JourneyVisibility } from '../domain/journey';
 import type { AdminComment, AdminReview } from '../domain/moderation';
 import type { Place } from '../domain/place';
 import type { Post } from '../domain/post';
@@ -44,6 +45,24 @@ export const contentRepository = {
   editGroup: (id: string, changes: ContentChanges) =>
     apiRequest<Group>(`superadmin/groups/${id}`, { method: 'PATCH', body: changes }),
   removeGroup: (id: string) => apiRequest<void>(`superadmin/groups/${id}`, { method: 'DELETE' }),
+  group: (id: string) => apiRequest<Group>(`superadmin/groups/${id}`),
+  groupMembers: (id: string, cursor: string | null) =>
+    apiRequest<Page<GroupMember>>(`superadmin/groups/${id}/members`, { query: { cursor, limit: 50 } }),
+  groupMessages: (id: string, cursor: string | null) =>
+    apiRequest<Page<AdminGroupMessage>>(`superadmin/groups/${id}/messages`, { query: { cursor, limit: 30 } }),
+  removeGroupMember: (groupId: string, userId: string) =>
+    apiRequest<void>(`superadmin/groups/${groupId}/members/${userId}`, { method: 'DELETE' }),
+  removeGroupMessage: (groupId: string, messageId: string) =>
+    apiRequest<void>(`superadmin/groups/${groupId}/messages/${messageId}`, { method: 'DELETE' }),
+
+  journeys: (visibility: JourneyVisibility | 'all', cursor: string | null) =>
+    apiRequest<Page<AdminJourney>>('superadmin/journeys', {
+      query: { visibility: visibility === 'all' ? undefined : visibility, cursor, limit: LIMIT },
+    }),
+  journey: (id: string) => apiRequest<AdminJourneyDetail>(`superadmin/journeys/${id}`),
+  removeJourney: (id: string) => apiRequest<void>(`superadmin/journeys/${id}`, { method: 'DELETE' }),
+  removeJourneyStop: (journeyId: string, stopId: string) =>
+    apiRequest<void>(`superadmin/journeys/${journeyId}/stops/${stopId}`, { method: 'DELETE' }),
 
   comments: (filters: { q: string; postId?: string }, cursor: string | null) =>
     apiRequest<Page<AdminComment>>('superadmin/comments', {

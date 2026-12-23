@@ -34,3 +34,17 @@ export function PageHeader({
     </div>
   );
 }
+
+/** Big numbers on the teal header (`children` of PageHeader). */
+export function HeroStats({ stats }: { stats: { label: string; value: React.ReactNode }[] }) {
+  return (
+    <dl className="mt-[18px] flex flex-wrap gap-x-7 gap-y-3">
+      {stats.map((s) => (
+        <div key={s.label} className="flex flex-col-reverse">
+          <dt className="text-xs text-white/78">{s.label}</dt>
+          <dd className="tabular text-[22px] leading-tight font-extrabold tracking-tight text-white">{s.value ?? '—'}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

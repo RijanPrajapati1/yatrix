@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { AlertDialog } from 'radix-ui';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
@@ -68,4 +69,28 @@ export function ConfirmDialog({
       </AlertDialog.Portal>
     </AlertDialog.Root>
   );
+}
+
+/**
+ * Ask, then run a mutation on the item. Render `dialog` once; call `ask(item)`
+ * to open it. The dialog closes when the mutation succeeds.
+ */
+export function useConfirmFlow<T>(
+  copy: (item: T) => { title: string; description: React.ReactNode; confirmLabel?: string },
+  mutation: { mutate: (item: T, options: { onSuccess: () => void }) => void; isPending: boolean },
+) {
+  const [target, setTarget] = useState<T | null>(null);
+  const text = target !== null ? copy(target) : { title: '', description: '' };
+  const dialog = (
+    <ConfirmDialog
+      open={target !== null}
+      onOpenChange={(o) => !o && setTarget(null)}
+      title={text.title}
+      description={text.description}
+      confirmLabel={text.confirmLabel ?? 'Remove'}
+      loading={mutation.isPending}
+      onConfirm={() => target !== null && mutation.mutate(target, { onSuccess: () => setTarget(null) })}
+    />
+  );
+  return { ask: setTarget, dialog };
 }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   Bike,
   CalendarClock,
+  Flag,
   Hourglass,
   MapPin,
   MessageSquareText,
@@ -16,6 +17,7 @@ import { Button } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/layout/page-header';
 import { formatNumber } from '@/shared/lib/format';
 import { RecentFeedbackPreview } from '@/features/feedback';
+import { useReportsSummary } from '@/features/reports';
 import { TopRidersPreview } from '@/features/top-users';
 import { useAnalytics, useStats } from '../application/use-overview';
 import type { AnalyticsWindow } from '../domain/analytics';
@@ -35,8 +37,19 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 /** Quick links in the header to queues that are waiting on the team. */
-function NeedsAttention({ openFeedback, pendingRequests }: { openFeedback?: number; pendingRequests?: number }) {
+function NeedsAttention({
+  openReports,
+  openFeedback,
+  pendingRequests,
+}: {
+  openReports?: number;
+  openFeedback?: number;
+  pendingRequests?: number;
+}) {
   const links = [
+    openReports
+      ? { href: '/reports', icon: Flag, label: `${formatNumber(openReports)} open report${openReports === 1 ? '' : 's'}` }
+      : null,
     openFeedback ? { href: '/feedback', icon: MessageSquareText, label: `${formatNumber(openFeedback)} open feedback` } : null,
     pendingRequests
       ? {
@@ -65,6 +78,7 @@ export function OverviewScreen() {
   const [days, setDays] = useState<AnalyticsWindow>(30);
   const stats = useStats();
   const analytics = useAnalytics(days);
+  const reports = useReportsSummary();
   const s = stats.data;
   const a = analytics.data;
   const openFeedback = a ? (a.feedbackByStatus.find((r) => r.key === 'open')?.count ?? 0) : undefined;
@@ -74,7 +88,7 @@ export function OverviewScreen() {
   return (
     <>
       <PageHeader title="Overview" description="How the Yatrix community is doing right now.">
-        <NeedsAttention openFeedback={openFeedback} pendingRequests={s?.pendingRequests} />
+        <NeedsAttention openReports={reports.data?.counts.open} openFeedback={openFeedback} pendingRequests={s?.pendingRequests} />
       </PageHeader>
 
       <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
