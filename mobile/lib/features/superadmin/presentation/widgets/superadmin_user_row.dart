@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
 import '../../../../core/enums/ride_enums.dart';
-import '../../../../shared/widgets/app_chip.dart';
-import '../../../../shared/widgets/user_tile.dart';
+import '../../../../shared/widgets/app_avatar.dart';
 import '../../../profile/domain/entities/user_profile.dart';
+import 'superadmin_row.dart';
 
 class SuperadminUserRow extends StatelessWidget {
   final UserProfile user;
@@ -15,25 +14,15 @@ class SuperadminUserRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: UserTile(
-        avatarUrl: user.avatarUrl,
-        name: user.name,
-        subtitle: '${user.location} · ${user.totalRides} rides',
-        onTap: onTap,
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppChip(label: user.experienceLevel.label),
-            IconButton(
-              icon: const Icon(Icons.person_remove_outlined, color: AppColors.error),
-              tooltip: 'Remove rider',
-              onPressed: onRemove,
-            ),
-          ],
-        ),
-      ),
+    final rides = '${user.totalRides} ${user.totalRides == 1 ? 'ride' : 'rides'}';
+    return SuperadminRowCard(
+      onTap: onTap,
+      leading: AppAvatar(imageUrl: user.avatarUrl, name: user.name, size: 44),
+      title: user.name,
+      meta: [if (user.location.isNotEmpty) user.location, rides, user.experienceLevel.label].join(' · '),
+      actions: [
+        SuperadminActionButton(icon: Icons.person_remove_outlined, tooltip: 'Remove rider', onPressed: onRemove),
+      ],
     );
   }
 }

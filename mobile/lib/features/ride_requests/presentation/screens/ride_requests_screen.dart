@@ -3,9 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/enums/ride_enums.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../shared/widgets/brand_app_bar.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../rides/presentation/providers/ride_providers.dart';
+import '../../../rides/presentation/widgets/ride_flow_widgets.dart';
 import '../../domain/entities/ride_request.dart';
 import '../providers/ride_request_providers.dart';
 import '../widgets/ride_request_tile.dart';
@@ -16,21 +21,62 @@ class RideRequestsScreen extends ConsumerWidget {
 
   const RideRequestsScreen({super.key, required this.rideId});
 
+  static const _statuses = [RideRequestStatus.pending, RideRequestStatus.approved, RideRequestStatus.declined];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final requests = ref.watch(rideRequestsForRideProvider(rideId)).valueOrNull;
+    final rideTitle = ref.watch(rideDetailsProvider(rideId)).valueOrNull?.title;
+
+    String tabLabel(RideRequestStatus status) {
+      final count = requests?.where((r) => r.status == status).length;
+      return count == null ? status.label : '${status.label} · $count';
+    }
+
     return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Ride Requests'),
-          bottom: const TabBar(tabs: [Tab(text: 'Pending'), Tab(text: 'Approved'), Tab(text: 'Declined')]),
-        ),
+      length: _statuses.length,
+      child: BrandScaffold(
+        title: 'Ride Requests',
+        subtitle: rideTitle,
+        headerBottom: _BrandTabs(labels: [for (final s in _statuses) tabLabel(s)]),
         body: TabBarView(
-          children: [
-            _RequestsList(status: RideRequestStatus.pending, rideId: rideId),
-            _RequestsList(status: RideRequestStatus.approved, rideId: rideId),
-            _RequestsList(status: RideRequestStatus.declined, rideId: rideId),
-          ],
+          children: [for (final status in _statuses) _RequestsList(status: status, rideId: rideId)],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tabs inside the brand curve: a frosted track with the selected tab as a
+/// white pill.
+class _BrandTabs extends StatelessWidget {
+  final List<String> labels;
+
+  const _BrandTabs({required this.labels});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 10, right: 8),
+      child: Container(
+        height: 46,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+        ),
+        child: TabBar(
+          tabs: [for (final label in labels) Tab(height: 40, child: Text(label, maxLines: 1))],
+          indicator: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+          labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+          splashBorderRadius: BorderRadius.circular(13),
+          labelColor: AppColors.primaryDark,
+          unselectedLabelColor: Colors.white,
+          labelStyle: AppTextStyles.labelLg.copyWith(fontSize: 13.5, fontWeight: FontWeight.w800),
+          unselectedLabelStyle: AppTextStyles.labelLg.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -54,7 +100,7 @@ class _RequestsList extends ConsumerWidget {
   }
 
   Future<void> _decline(BuildContext context, WidgetRef ref, RideRequest request) async {
-    final reason = await showDialog<String>(context: context, builder: (_) => const _DeclineDialog());
+    final reason = await showDeclineRequestDialog(context);
     if (reason == null || !context.mounted) return;
     await _run(
       context,
@@ -69,6 +115,10 @@ class _RequestsList extends ConsumerWidget {
     return AsyncListView<RideRequest>(
       value: requestsAsync.whenData((all) => all.where((r) => r.status == status).toList()),
       skeletonItem: (i) => RideRequest.skeleton(id: 'skeleton-$i'),
+      skeletonCount: 3,
+      // The first card tucks into the curve; later ones slide under it.
+      padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.paddingOf(context).bottom + 24),
+      separatorBuilder: (_, _) => const SizedBox(height: 14),
       itemBuilder: (context, request) => RideRequestTile(
         request: request,
         onViewProfile: () => context.push(RouteNames.userProfilePath(request.userId)),
@@ -92,8 +142,11 @@ class _RequestsList extends ConsumerWidget {
   }
 }
 
-/// Asks for an optional reason (shared with the rider). Pops the reason ('' for
-/// none) or null when cancelled.
+/// Asks for an optional reason (shared with the rider). Returns the reason
+/// ('' for none) or null when cancelled.
+Future<String?> showDeclineRequestDialog(BuildContext context) =>
+    showDialog<String>(context: context, builder: (_) => const _DeclineDialog());
+
 class _DeclineDialog extends StatefulWidget {
   const _DeclineDialog();
 
@@ -112,19 +165,28 @@ class _DeclineDialogState extends State<_DeclineDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Decline request?'),
-      content: TextField(
-        controller: _controller,
-        maxLength: 500,
-        maxLines: 3,
-        minLines: 1,
-        decoration: const InputDecoration(hintText: 'Reason (optional, shared with the rider)'),
+    return RideDialog(
+      title: 'Decline request?',
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Reason (optional, shared with the rider)', style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _controller,
+            maxLength: 500,
+            maxLines: 3,
+            minLines: 3,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(hintText: 'e.g. Sorry, this ride is full.'),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        TextButton(onPressed: () => Navigator.of(context).pop(_controller.text.trim()), child: const Text('Decline')),
-      ],
+      cancelLabel: 'Cancel',
+      confirmLabel: 'Decline',
+      destructive: true,
+      onCancel: () => Navigator.of(context).pop(),
+      onConfirm: () => Navigator.of(context).pop(_controller.text.trim()),
     );
   }
 }

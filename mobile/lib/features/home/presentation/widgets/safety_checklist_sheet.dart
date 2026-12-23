@@ -5,6 +5,7 @@ import '../../../../app/theme/app_colors_ext.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/enums/dashboard_category.dart';
+import '../../../../shared/widgets/app_button.dart';
 
 typedef _Tip = ({IconData icon, String title, String detail});
 
@@ -71,23 +72,26 @@ class _SafetyChecklist extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 52,
+                  height: 52,
                   decoration: BoxDecoration(
-                    color: AppColors.secondary.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                    color: tokens.secondaryLight,
+                    borderRadius: BorderRadius.circular(17),
                   ),
-                  child: const Icon(Icons.health_and_safety_rounded, color: AppColors.secondary),
+                  child: const Icon(Icons.health_and_safety_rounded, color: AppColors.secondaryDark, size: 26),
                 ),
                 const SizedBox(width: AppDimensions.spaceSm),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Safety checklist', style: AppTextStyles.titleLg.copyWith(color: tokens.textPrimary)),
+                      Text(
+                        'Safety checklist',
+                        style: AppTextStyles.titleLg.copyWith(color: tokens.textPrimary, fontWeight: FontWeight.w800, fontSize: 20),
+                      ),
                       Text(
                         'Before every ${category.activitySingular.toLowerCase()}',
-                        style: AppTextStyles.bodySm.copyWith(color: tokens.textSecondary),
+                        style: AppTextStyles.bodyMd.copyWith(color: tokens.textMuted),
                       ),
                     ],
                   ),
@@ -97,19 +101,28 @@ class _SafetyChecklist extends StatelessWidget {
             const SizedBox(height: AppDimensions.spaceMd),
             for (final tip in _tipsFor(category))
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppDimensions.spaceXs),
+                padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(tip.icon, size: 22, color: AppColors.primary),
-                    const SizedBox(width: AppDimensions.spaceSm),
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(color: tokens.primaryLight, borderRadius: BorderRadius.circular(13)),
+                      child: Icon(
+                        tip.icon,
+                        size: 20,
+                        color: Theme.of(context).brightness == Brightness.dark ? AppColors.primaryBright : AppColors.primaryDark,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(tip.title, style: AppTextStyles.labelLg.copyWith(color: tokens.textPrimary)),
+                          Text(tip.title, style: AppTextStyles.labelLg.copyWith(color: tokens.textPrimary, fontSize: 15, fontWeight: FontWeight.w800)),
                           const SizedBox(height: 2),
-                          Text(tip.detail, style: AppTextStyles.bodyMd.copyWith(color: tokens.textSecondary)),
+                          Text(tip.detail, style: AppTextStyles.bodyMd.copyWith(color: tokens.textMuted, fontSize: 13.5)),
                         ],
                       ),
                     ),
@@ -117,13 +130,7 @@ class _SafetyChecklist extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: AppDimensions.spaceMd),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Got it'),
-              ),
-            ),
+            AppButton(label: 'Got it', onPressed: () => Navigator.of(context).pop()),
           ],
         ),
       ),

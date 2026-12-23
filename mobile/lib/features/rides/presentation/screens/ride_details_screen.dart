@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +7,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_colors_ext.dart';
-import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/enums/dashboard_category.dart';
 import '../../../../core/enums/ride_enums.dart';
@@ -14,15 +14,18 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/extensions/date_time_extensions.dart';
 import '../../../../core/utils/duration_format.dart';
 import '../../../../shared/widgets/app_avatar.dart';
-import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_error_widget.dart';
 import '../../../../shared/widgets/app_network_image.dart';
+import '../../../../shared/widgets/brand_app_bar.dart';
 import '../../../../shared/widgets/loading_widget.dart';
 import '../../../../shared/widgets/ride_card.dart';
+import '../../../../shared/widgets/status_pill.dart';
 import '../../../messages/presentation/providers/message_providers.dart';
+import '../../../ride_requests/presentation/providers/ride_request_providers.dart';
 import '../../domain/entities/ride.dart';
 import '../providers/ride_providers.dart';
 import '../widgets/participant_avatars_row.dart';
+import '../widgets/ride_flow_widgets.dart';
 import '../widgets/ride_join_action_bar.dart';
 
 class RideDetailsScreen extends ConsumerStatefulWidget {
@@ -60,9 +63,7 @@ class _RideDetailsScreenState extends ConsumerState<RideDetailsScreen> {
   Future<void> _requestToJoin() async {
     final ok = await _runAction(() => ref.read(rideActionsControllerProvider).requestToJoin(widget.rideId));
     if (ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Request sent to the organizer!')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request sent to the organizer!')));
     }
   }
 
@@ -71,18 +72,8 @@ class _RideDetailsScreenState extends ConsumerState<RideDetailsScreen> {
   }
 
   Future<void> _cancelRide(Ride ride) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Cancel this ride?'),
-        content: const Text('Everyone who joined or asked to join will be notified.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Keep ride')),
-          TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Cancel ride')),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
+    final confirmed = await showCancelRideDialog(context);
+    if (!confirmed || !mounted) return;
     final ok = await _runAction(() => ref.read(rideActionsControllerProvider).cancelRide(ride.id));
     if (ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('"${ride.title}" was cancelled.')));
@@ -92,7 +83,9 @@ class _RideDetailsScreenState extends ConsumerState<RideDetailsScreen> {
 
   Future<void> _messageOrganizer(Ride ride) async {
     try {
-      final conversation = await ref.read(messageActionsControllerProvider).openConversationWith(
+      final conversation = await ref
+          .read(messageActionsControllerProvider)
+          .openConversationWith(
             userId: ride.organizerId,
             userName: ride.organizerName,
             userAvatarUrl: ride.organizerAvatarUrl,
@@ -103,27 +96,57 @@ class _RideDetailsScreenState extends ConsumerState<RideDetailsScreen> {
     }
   }
 
+  Future<void> _refresh() async {
+    ref.invalidate(rideDetailsProvider(widget.rideId));
+    try {
+      await ref.read(rideDetailsProvider(widget.rideId).future);
+    } catch (_) {
+      // The error state shows the failure.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final rideAsync = ref.watch(rideDetailsProvider(widget.rideId));
+    final ride = rideAsync.valueOrNull;
+    // The organizer's button shows how many requests wait for an answer.
+    final pendingRequests = ride != null && ride.isOrganizer
+        ? ref
+                  .watch(rideRequestsForRideProvider(widget.rideId))
+                  .valueOrNull
+                  ?.where((r) => r.status == RideRequestStatus.pending)
+                  .length ??
+              0
+        : 0;
 
     return Scaffold(
+      backgroundColor: context.appColors.background,
       body: rideAsync.when(
-        loading: () => const LoadingWidget(),
-        error: (e, st) => AppErrorWidget(
-          message: e.toString(),
-          onRetry: () => ref.invalidate(rideDetailsProvider(widget.rideId)),
+        loading: () => const _StateFrame(child: LoadingWidget()),
+        error: (e, st) => _StateFrame(
+          child: AppErrorWidget(
+            message: e.toString(),
+            onRetry: () => ref.invalidate(rideDetailsProvider(widget.rideId)),
+          ),
         ),
-        data: (ride) => _RideDetailsContent(
-          ride: ride,
-          onCancelRide: ride.isOrganizer && !ride.hasStarted ? () => _cancelRide(ride) : null,
-          onEditRide: ride.isOrganizer && !ride.hasStarted ? () => context.push(RouteNames.editRidePath(ride.id)) : null,
+        // Light status bar icons over the photo and the teal bar.
+        data: (ride) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: _RideDetailsContent(
+            ride: ride,
+            onRefresh: _refresh,
+            onCancelRide: ride.isOrganizer && !ride.hasStarted ? () => _cancelRide(ride) : null,
+            onEditRide: ride.isOrganizer && !ride.hasStarted
+                ? () => context.push(RouteNames.editRidePath(ride.id))
+                : null,
+          ),
         ),
       ),
       bottomNavigationBar: rideAsync.maybeWhen(
         data: (ride) => RideJoinActionBar(
           ride: ride,
           isLoading: _actionLoading,
+          pendingRequests: pendingRequests,
           onRequestToJoin: _requestToJoin,
           onCancelRequest: _cancelRequest,
           onManageRequests: () => context.push(RouteNames.rideRequestsPath(ride.id)),
@@ -135,12 +158,65 @@ class _RideDetailsScreenState extends ConsumerState<RideDetailsScreen> {
   }
 }
 
-class _RideDetailsContent extends StatelessWidget {
+/// Loading and error states keep a way back, since there is no header yet.
+class _StateFrame extends StatelessWidget {
+  final Widget child;
+
+  const _StateFrame({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned.fill(child: child),
+        Positioned(
+          top: MediaQuery.paddingOf(context).top + 8,
+          left: 12,
+          child: Material(
+            color: context.appColors.surface,
+            shape: const CircleBorder(),
+            elevation: 2,
+            shadowColor: AppColors.shadow,
+            child: IconButton(
+              icon: Icon(Icons.arrow_back_rounded, color: context.appColors.textPrimary),
+              tooltip: 'Back',
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RideDetailsContent extends StatefulWidget {
   final Ride ride;
+  final Future<void> Function() onRefresh;
   final VoidCallback? onCancelRide;
   final VoidCallback? onEditRide;
 
-  const _RideDetailsContent({required this.ride, this.onCancelRide, this.onEditRide});
+  const _RideDetailsContent({required this.ride, required this.onRefresh, this.onCancelRide, this.onEditRide});
+
+  @override
+  State<_RideDetailsContent> createState() => _RideDetailsContentState();
+}
+
+class _RideDetailsContentState extends State<_RideDetailsContent> {
+  final _scroll = ScrollController();
+
+  /// Photo height below the status bar, from the design's 330 px board.
+  static const _photoHeight = 286.0;
+
+  /// How far the content sheet rides up over the photo.
+  static const _sheetOverlap = 26.0;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Ride get ride => widget.ride;
 
   Future<void> _openDirections(BuildContext context) async {
     final uri = Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': ride.meetingPoint});
@@ -150,259 +226,574 @@ class _RideDetailsContent extends StatelessWidget {
     }
   }
 
+  Future<void> _openMenu(BuildContext buttonContext) async {
+    final box = buttonContext.findRenderObject()! as RenderBox;
+    final overlay = Navigator.of(buttonContext).overlay!.context.findRenderObject()! as RenderBox;
+    final topLeft = box.localToGlobal(Offset(0, box.size.height + 8), ancestor: overlay);
+    final bottomRight = box.localToGlobal(box.size.bottomRight(const Offset(0, 8)), ancestor: overlay);
+    final danger = dangerColor(buttonContext);
+    final value = await showMenu<String>(
+      context: buttonContext,
+      position: RelativeRect.fromRect(Rect.fromPoints(topLeft, bottomRight), Offset.zero & overlay.size),
+      constraints: const BoxConstraints(minWidth: 200),
+      items: [
+        if (widget.onEditRide != null)
+          const PopupMenuItem(
+            value: 'edit',
+            child: _MenuRow(icon: Icons.edit_outlined, label: 'Edit ride'),
+          ),
+        if (widget.onCancelRide != null)
+          PopupMenuItem(
+            value: 'cancel',
+            child: _MenuRow(icon: Icons.cancel_outlined, label: 'Cancel ride', color: danger),
+          ),
+      ],
+    );
+    if (value == 'edit') widget.onEditRide?.call();
+    if (value == 'cancel') widget.onCancelRide?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final tokens = context.appColors;
-    return CustomScrollView(
-      slivers: [
-        SliverAppBar(
-          pinned: true,
-          expandedHeight: 280,
-          backgroundColor: theme.scaffoldBackgroundColor,
-          surfaceTintColor: Colors.transparent,
-          automaticallyImplyLeading: false,
-          // Icons sit in dark circles so they stay visible over a bright
-          // photo and after the bar collapses onto the light background.
-          leading: Padding(
-            padding: const EdgeInsets.all(8),
-            child: _GlassCircle(
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
-            ),
-          ),
-          actions: [
-            if (onCancelRide != null || onEditRide != null)
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: _GlassCircle(
-                  child: PopupMenuButton<String>(
-                    iconColor: Colors.white,
-                    tooltip: 'Ride options',
-                    onSelected: (value) => value == 'edit' ? onEditRide?.call() : onCancelRide?.call(),
-                    itemBuilder: (context) => [
-                      if (onEditRide != null) const PopupMenuItem(value: 'edit', child: Text('Edit ride')),
-                      if (onCancelRide != null) const PopupMenuItem(value: 'cancel', child: Text('Cancel ride')),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-          flexibleSpace: FlexibleSpaceBar(
-            background: Stack(
-              fit: StackFit.expand,
+    final top = MediaQuery.paddingOf(context).top;
+    final headerHeight = top + _photoHeight;
+    final hasMenu = widget.onCancelRide != null || widget.onEditRide != null;
+
+    return Stack(
+      children: [
+        RefreshIndicator(
+          onRefresh: widget.onRefresh,
+          edgeOffset: top + 56,
+          child: SingleChildScrollView(
+            controller: _scroll,
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Stack(
               children: [
-                AppNetworkImage(url: ride.imageUrl, fallbackIcon: ride.rideType.icon),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: [0, 0.3, 0.7, 1],
-                      colors: [Colors.black26, Colors.transparent, Colors.transparent, Colors.black26],
-                    ),
-                  ),
+                SizedBox(
+                  height: headerHeight,
+                  width: double.infinity,
+                  child: _PhotoHeader(ride: ride),
                 ),
-                Positioned(
-                  left: AppDimensions.spaceMd,
-                  bottom: AppDimensions.spaceMd,
-                  child: Row(
-                    children: [
-                      RideDifficultyBadge(difficulty: ride.difficulty),
-                      const SizedBox(width: AppDimensions.spaceXs),
-                      _TypeBadge(type: ride.rideType),
-                    ],
+                Padding(
+                  padding: EdgeInsets.only(top: headerHeight - _sheetOverlap),
+                  child: Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: context.appColors.background,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+                    child: _Body(ride: ride, onDirections: () => _openDirections(context)),
                   ),
                 ),
               ],
             ),
           ),
         ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppDimensions.spaceMd,
-              AppDimensions.spaceMd,
-              AppDimensions.spaceMd,
-              AppDimensions.spaceXl,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(ride.title, style: theme.textTheme.displayLarge),
-                const SizedBox(height: AppDimensions.spaceSm),
-                InkWell(
-                  borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                  onTap: () => context.push(RouteNames.userProfilePath(ride.organizerId)),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      children: [
-                        AppAvatar(imageUrl: ride.organizerAvatarUrl, name: ride.organizerName, size: 40),
-                        const SizedBox(width: AppDimensions.spaceSm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(ride.organizerName, style: theme.textTheme.titleMedium),
-                              Text('Organizer · View profile', style: theme.textTheme.bodySmall),
-                            ],
-                          ),
-                        ),
-                        Icon(Icons.chevron_right_rounded, color: tokens.textMuted),
-                      ],
-                    ),
-                  ),
-                ),
-                if (ride.joinStatus == RideJoinStatus.declined) ...[
-                  const SizedBox(height: AppDimensions.spaceMd),
-                  _DeclinedNotice(reason: ride.myRequest?.declineReason),
-                ],
-                const SizedBox(height: AppDimensions.spaceMd),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppDimensions.spaceXs),
-                    child: Column(
-                      children: [
-                        _DetailRow(
-                          icon: Icons.event_rounded,
-                          title: ride.date.toFullDate,
-                          subtitle: 'Starts at ${ride.date.toTime}',
-                        ),
-                        Divider(indent: 68, color: tokens.divider),
-                        _DetailRow(
-                          icon: Icons.place_rounded,
-                          title: ride.meetingPoint,
-                          subtitle: 'Meeting point',
-                          trailing: TextButton.icon(
-                            onPressed: () => _openDirections(context),
-                            icon: const Icon(Icons.directions_rounded, size: 18),
-                            label: const Text('Directions'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppDimensions.spaceSm),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppDimensions.spaceMd),
-                    child: IntrinsicHeight(
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _StatTile(
-                              icon: Icons.route_rounded,
-                              label: '${ride.distanceKm.toStringAsFixed(0)} km',
-                              caption: 'Distance',
-                            ),
-                          ),
-                          VerticalDivider(color: tokens.divider),
-                          Expanded(
-                            child: _StatTile(
-                              icon: Icons.timer_outlined,
-                              label: formatDuration(ride.durationMinutes),
-                              caption: 'Duration',
-                            ),
-                          ),
-                          VerticalDivider(color: tokens.divider),
-                          Expanded(
-                            child: _StatTile(
-                              icon: Icons.terrain_rounded,
-                              label: ride.difficulty.label,
-                              caption: 'Difficulty',
-                              color: ride.difficulty.color,
-                            ),
-                          ),
-                        ],
+        // The clear bar floats over the photo; once the photo scrolls away
+        // it fills with the brand teal and picks up the ride's title.
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: AnimatedBuilder(
+            animation: _scroll,
+            builder: (context, _) {
+              final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+              final fadeStart = headerHeight - top - 56 - 60;
+              final t = ((offset - fadeStart) / 48).clamp(0.0, 1.0);
+              return _TopBar(
+                fill: t,
+                title: ride.title,
+                actions: [
+                  if (hasMenu)
+                    Builder(
+                      builder: (buttonContext) => GlassIconButton(
+                        icon: Icons.more_horiz_rounded,
+                        tooltip: 'Ride options',
+                        onPressed: () => _openMenu(buttonContext),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: AppDimensions.spaceLg),
-                Text('About this ${ride.rideType.category.activitySingular.toLowerCase()}', style: theme.textTheme.titleLarge),
-                const SizedBox(height: AppDimensions.spaceXs),
-                Text(ride.description, style: theme.textTheme.bodyLarge?.copyWith(color: tokens.textSecondary)),
-                if (ride.requirements.isNotEmpty) ...[
-                  const SizedBox(height: AppDimensions.spaceLg),
-                  Text('What to bring', style: theme.textTheme.titleLarge),
-                  const SizedBox(height: AppDimensions.spaceSm),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final item in ride.requirements) AppChip(label: item, icon: Icons.check_circle_outline_rounded),
-                    ],
-                  ),
                 ],
-                const SizedBox(height: AppDimensions.spaceLg),
-                Text("Who's going", style: theme.textTheme.titleLarge),
-                const SizedBox(height: AppDimensions.spaceSm),
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => context.push(RouteNames.rideParticipantsPath(ride.id)),
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppDimensions.spaceMd),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: ParticipantAvatarsRow(
-                                    avatarUrls: ride.participantAvatars,
-                                    totalCount: ride.participantCount,
-                                  ),
-                                ),
-                              ),
-                              RideSpotsPill(ride: ride),
-                            ],
-                          ),
-                          const SizedBox(height: AppDimensions.spaceSm),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
-                            child: LinearProgressIndicator(
-                              value: ride.maxParticipants == 0
-                                  ? 0
-                                  : (ride.participantCount / ride.maxParticipants).clamp(0.0, 1.0),
-                              minHeight: 6,
-                              backgroundColor: tokens.surfaceAlt,
-                            ),
-                          ),
-                          const SizedBox(height: AppDimensions.spaceXs),
-                          Row(
-                            children: [
-                              Text(
-                                '${ride.participantCount} of ${ride.maxParticipants} going',
-                                style: theme.textTheme.bodySmall,
-                              ),
-                              const Spacer(),
-                              Text(
-                                'See everyone',
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.primary),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ],
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  /// 0 over the photo (clear), 1 once the photo has scrolled away (teal).
+  final double fill;
+  final String title;
+  final List<Widget> actions;
+
+  const _TopBar({required this.fill, required this.title, required this.actions});
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = isDark ? AppColors.brandGradientDark : AppColors.brandGradient;
+    return Container(
+      height: top + 60,
+      padding: EdgeInsets.fromLTRB(12, top + 8, 12, 8),
+      decoration: BoxDecoration(
+        gradient: fill == 0
+            ? null
+            : LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [for (final c in colors.take(2)) c.withValues(alpha: fill)],
+              ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+        boxShadow: fill < 1
+            ? null
+            : const [BoxShadow(color: AppColors.shadowBrand, blurRadius: 20, offset: Offset(0, 8), spreadRadius: -12)],
+      ),
+      child: Row(
+        children: [
+          GlassIconButton(
+            icon: Icons.arrow_back_rounded,
+            tooltip: 'Back',
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: ExcludeSemantics(
+              excluding: fill < 0.5,
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: fill,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.titleLg.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 17,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          for (final action in actions) ...[const SizedBox(width: 8), action],
+        ],
+      ),
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color? color;
+
+  const _MenuRow({required this.icon, required this.label, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = color ?? context.appColors.textPrimary;
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: fg),
+        const SizedBox(width: 12),
+        Text(
+          label,
+          style: AppTextStyles.labelLg.copyWith(color: fg, fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+}
+
+/// The cover photo with the ride's difficulty, type, title and start time
+/// laid over its darkened bottom.
+class _PhotoHeader extends StatelessWidget {
+  final Ride ride;
+
+  const _PhotoHeader({required this.ride});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        AppNetworkImage(url: ride.imageUrl, fallbackIcon: ride.rideType.icon),
+        // Keeps the status bar and the glass buttons readable on a bright sky.
+        const Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            height: 140,
+            width: double.infinity,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x59000000), Color(0x00000000)],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: [0.3, 1],
+              colors: [Color(0x00000000), AppColors.scrim],
+            ),
+          ),
+        ),
+        Positioned(
+          left: 20,
+          right: 20,
+          bottom: 44,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  RideDifficultyBadge(difficulty: ride.difficulty),
+                  GlassPill(label: ride.rideType.label, icon: ride.rideType.icon, dark: true),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Semantics(
+                header: true,
+                child: Text(
+                  ride.title,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.displayLg.copyWith(color: Colors.white, height: 1.12),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Icon(Icons.schedule_rounded, size: 16, color: Colors.white.withValues(alpha: 0.92)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${ride.date.toWeekdayMonthDay} · Starts at ${ride.date.toTime}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.labelLg.copyWith(
+                        color: Colors.white.withValues(alpha: 0.94),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  final Ride ride;
+  final VoidCallback onDirections;
+
+  const _Body({required this.ride, required this.onDirections});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appColors;
+    void openParticipants() => context.push(RouteNames.rideParticipantsPath(ride.id));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (ride.joinStatus == RideJoinStatus.declined) ...[
+          _DeclinedNotice(reason: ride.myRequest?.declineReason),
+          const SizedBox(height: 14),
+        ],
+        Row(
+          children: [
+            Expanded(
+              child: _StatTile(value: '${ride.distanceKm.toStringAsFixed(0)} km', label: 'Distance'),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _StatTile(value: formatDuration(ride.durationMinutes), label: 'Duration'),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _StatTile(
+                value: ride.difficulty.label,
+                label: 'Difficulty',
+                color: readableTone(context, ride.difficulty.color),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        _OrganizerCard(ride: ride),
+        const SizedBox(height: 22),
+        RideSectionTitle(
+          "Who's going",
+          trailing: RideTextLink(label: 'See everyone', onPressed: openParticipants),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            ParticipantAvatarsRow(
+              avatarUrls: ride.participantAvatars,
+              totalCount: ride.participantCount,
+              onTap: openParticipants,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                '${ride.participantCount} of ${ride.maxParticipants} going',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.labelLg.copyWith(color: tokens.textSecondary, fontSize: 13),
+              ),
+            ),
+            RideSpotsPill(ride: ride),
+          ],
+        ),
+        const SizedBox(height: 24),
+        RideSectionTitle('About this ${ride.rideType.category.activitySingular.toLowerCase()}'),
+        const SizedBox(height: 8),
+        Text(
+          ride.description,
+          style: AppTextStyles.bodyLg.copyWith(color: tokens.textSecondary, fontSize: 14.5, height: 1.6),
+        ),
+        const SizedBox(height: 24),
+        const RideSectionTitle('Meeting point'),
+        const SizedBox(height: 10),
+        _MeetingPointCard(ride: ride, onDirections: onDirections),
+        if (ride.requirements.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          const RideSectionTitle('What to bring'),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [for (final item in ride.requirements) _RequirementPill(label: item)],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// White rounded card with the redesign's soft shadow.
+BoxDecoration _cardDecoration(BuildContext context, {double radius = 20}) {
+  final tokens = context.appColors;
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return BoxDecoration(
+    color: tokens.surface,
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: isDark ? tokens.border : tokens.border.withValues(alpha: 0.6)),
+    boxShadow: const [BoxShadow(color: AppColors.shadow, blurRadius: 16, offset: Offset(0, 6), spreadRadius: -4)],
+  );
+}
+
+class _StatTile extends StatelessWidget {
+  final String value;
+  final String label;
+  final Color? color;
+
+  const _StatTile({required this.value, required this.label, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appColors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+      decoration: _cardDecoration(context, radius: 18),
+      child: Column(
+        children: [
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.titleMd.copyWith(
+              color: color ?? tokens.textPrimary,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: AppTextStyles.labelSm.copyWith(color: tokens.textMuted, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OrganizerCard extends StatelessWidget {
+  final Ride ride;
+
+  const _OrganizerCard({required this.ride});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appColors;
+    final name = ride.isOrganizer ? '${ride.organizerName} (you)' : ride.organizerName;
+    return DecoratedBox(
+      decoration: _cardDecoration(context),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(RouteNames.userProfilePath(ride.organizerId)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            child: Row(
+              children: [
+                AppAvatar(imageUrl: ride.organizerAvatarUrl, name: ride.organizerName, size: 46),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.titleMd.copyWith(
+                          color: tokens.textPrimary,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        'Organizer · View profile',
+                        style: AppTextStyles.bodySm.copyWith(color: tokens.textMuted, fontSize: 12.5),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: tokens.textMuted),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MeetingPointCard extends StatelessWidget {
+  final Ride ride;
+  final VoidCallback onDirections;
+
+  const _MeetingPointCard({required this.ride, required this.onDirections});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: _cardDecoration(context),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(color: tokens.surfaceAlt, borderRadius: BorderRadius.circular(14)),
+            child: const Icon(Icons.location_on_rounded, color: AppColors.mapPin, size: 26),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ride.meetingPoint,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.labelLg.copyWith(
+                    color: tokens.textPrimary,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Starts at ${ride.date.toTime}',
+                  style: AppTextStyles.bodySm.copyWith(color: tokens.textMuted, fontSize: 12.5),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton.icon(
+            onPressed: onDirections,
+            style: TextButton.styleFrom(
+              backgroundColor: tokens.primaryLight,
+              foregroundColor: isDark ? Color.lerp(AppColors.primaryBright, Colors.white, 0.35) : AppColors.primaryDark,
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              textStyle: AppTextStyles.labelLg.copyWith(fontWeight: FontWeight.w700, fontSize: 13.5),
+            ),
+            icon: const Icon(Icons.near_me_rounded, size: 16),
+            label: const Text('Directions'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RequirementPill extends StatelessWidget {
+  final String label;
+
+  const _RequirementPill({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 36),
+      padding: const EdgeInsets.fromLTRB(10, 7, 14, 7),
+      decoration: BoxDecoration(
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: tokens.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.check_circle_rounded, size: 16, color: isDark ? AppColors.primaryBright : AppColors.primary),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              style: AppTextStyles.labelLg.copyWith(
+                color: tokens.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -414,130 +805,30 @@ class _DeclinedNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final hasReason = reason != null && reason!.trim().isNotEmpty;
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppDimensions.spaceSm),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.error.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        hasReason
-            ? 'The organizer declined your request: "${reason!.trim()}". You can ask again.'
-            : 'The organizer declined your request. You can ask again.',
-        style: Theme.of(context).textTheme.bodyMedium,
-      ),
-    );
-  }
-}
-
-/// Dark translucent circle behind an app-bar icon, so it reads on any photo.
-class _GlassCircle extends StatelessWidget {
-  final Widget child;
-
-  const _GlassCircle({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.black.withValues(alpha: 0.35),
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(width: 40, height: 40, child: Center(child: child)),
-    );
-  }
-}
-
-class _TypeBadge extends StatelessWidget {
-  final RideType type;
-
-  const _TypeBadge({required this.type});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
+        color: isDark ? AppColors.errorDark.withValues(alpha: 0.22) : AppColors.errorLight,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(type.icon, size: 14, color: Colors.white),
-          const SizedBox(width: 5),
-          Text(
-            type.label,
-            style: AppTextStyles.labelSm.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DetailRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Widget? trailing;
-
-  const _DetailRow({required this.icon, required this.title, required this.subtitle, this.trailing});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.spaceMd, vertical: AppDimensions.spaceXs),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-            ),
-            child: Icon(icon, color: AppColors.primary, size: 22),
-          ),
-          const SizedBox(width: AppDimensions.spaceSm),
+          Icon(Icons.info_outline_rounded, size: 20, color: dangerColor(context)),
+          const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: theme.textTheme.titleMedium?.copyWith(fontSize: 15)),
-                const SizedBox(height: 2),
-                Text(subtitle, style: theme.textTheme.bodySmall),
-              ],
+            child: Text(
+              hasReason
+                  ? 'The organizer declined your request: "${reason!.trim()}". You can ask again.'
+                  : 'The organizer declined your request. You can ask again.',
+              style: AppTextStyles.bodyMd.copyWith(color: tokens.textPrimary, height: 1.45),
             ),
           ),
-          ?trailing,
         ],
       ),
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String caption;
-  final Color color;
-
-  const _StatTile({required this.icon, required this.label, required this.caption, this.color = AppColors.primary});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Icon(icon, color: color, size: 24),
-        const SizedBox(height: 6),
-        Text(label, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 2),
-        Text(caption, style: Theme.of(context).textTheme.bodySmall),
-      ],
     );
   }
 }

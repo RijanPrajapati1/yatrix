@@ -7,7 +7,15 @@ class AppBadge extends StatelessWidget {
   final int count;
   final Color color;
 
-  const AppBadge({super.key, required this.count, this.color = AppColors.secondary});
+  /// Ring around the badge, matching what it sits on so it looks cut out.
+  final Color borderColor;
+
+  const AppBadge({
+    super.key,
+    required this.count,
+    this.color = AppColors.secondaryDark,
+    this.borderColor = Colors.white,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,12 +26,12 @@ class AppBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white, width: 1.5),
+        border: Border.all(color: borderColor, width: 2),
       ),
       child: Text(
         count > 99 ? '99+' : '$count',
         textAlign: TextAlign.center,
-        style: AppTextStyles.caption.copyWith(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+        style: AppTextStyles.caption.copyWith(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800),
       ),
     );
   }

@@ -48,6 +48,18 @@ class AppAvatar extends StatelessWidget {
   }
 }
 
+/// Warm gradients for initials avatars, so riders without a photo are still
+/// easy to tell apart. White initials read on every one of them.
+const _avatarGradients = <List<Color>>[
+  [Color(0xFFFFA27A), Color(0xFFE2501A)],
+  [Color(0xFFA994F3), Color(0xFF6D4FD8)],
+  [Color(0xFF3CCABB), Color(0xFF0B6F66)],
+  [Color(0xFF7CA8F6), Color(0xFF2C5FC9)],
+  [Color(0xFFF69AAD), Color(0xFFD6405F)],
+  [Color(0xFF63D498), Color(0xFF1F8A52)],
+  [Color(0xFFF7C766), Color(0xFFB8740B)],
+];
+
 class _Initials extends StatelessWidget {
   final String name;
   final double size;
@@ -56,19 +68,31 @@ class _Initials extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initials = name.trim().isEmpty
+    final trimmed = name.trim();
+    final initials = trimmed.isEmpty
         ? '?'
-        : name.trim().split(RegExp(r'\s+')).take(2).map((e) => e[0]).join().toUpperCase();
+        : trimmed.split(RegExp(r'\s+')).take(2).map((e) => e[0]).join().toUpperCase();
+    // Stable per name: the same rider always gets the same color.
+    final hash = trimmed.codeUnits.fold<int>(0, (h, c) => (h * 31 + c) & 0x7fffffff);
+    final colors = _avatarGradients[hash % _avatarGradients.length];
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: context.appColors.primaryLight, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: trimmed.isEmpty
+            ? null
+            : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
+        color: trimmed.isEmpty ? context.appColors.primaryLight : null,
+      ),
       child: Text(
         initials,
         style: AppTextStyles.titleMd.copyWith(
-          color: AppColors.primary,
+          color: trimmed.isEmpty ? AppColors.primary : Colors.white,
           fontSize: size * 0.36,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.2,
         ),
       ),
     );

@@ -1,13 +1,15 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_colors_ext.dart';
-import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/enums/dashboard_category.dart';
 import '../../../../shared/widgets/app_avatar.dart';
-import '../../../../shared/widgets/app_badge.dart';
+import '../../../../shared/widgets/brand_app_bar.dart';
 
+/// The teal brand curve at the top of Home: who is signed in, a greeting,
+/// and shortcuts to messages and notifications. Scrolls with the page.
 class HomeHeader extends StatelessWidget {
   final String name;
   final String avatarUrl;
@@ -16,6 +18,9 @@ class HomeHeader extends StatelessWidget {
   final VoidCallback onAvatarTap;
   final VoidCallback onNotificationsTap;
   final VoidCallback onMessagesTap;
+
+  /// Total height, status bar included.
+  final double height;
 
   const HomeHeader({
     super.key,
@@ -26,6 +31,7 @@ class HomeHeader extends StatelessWidget {
     required this.onAvatarTap,
     required this.onNotificationsTap,
     required this.onMessagesTap,
+    required this.height,
   });
 
   String get _greeting {
@@ -37,102 +43,90 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.appColors;
-    final firstName = name.split(' ').first;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppDimensions.spaceMd,
-        AppDimensions.spaceSm,
-        AppDimensions.spaceMd,
-        AppDimensions.spaceSm,
-      ),
-      child: Row(
-        children: [
-          Semantics(
-            button: true,
-            label: 'Your profile',
-            child: GestureDetector(
-              onTap: onAvatarTap,
-              child: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: AppColors.heroGradient),
-                ),
-                child: Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: tokens.background),
-                  child: AppAvatar(imageUrl: avatarUrl, name: name, size: 44),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final top = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: const Alignment(-0.9, -1),
+            end: const Alignment(0.9, 1),
+            colors: isDark ? AppColors.brandGradientDark : AppColors.brandGradient,
+            stops: AppColors.brandGradientStops,
+          ),
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(BrandBarMetrics.radius)),
+        ),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(BrandBarMetrics.radius)),
+          child: Stack(
+            children: [
+              const Positioned(left: 0, right: 0, bottom: 0, height: 64, child: BrandRidge()),
+              const Positioned(right: -50, top: -70, child: BrandGlow(size: 220)),
+              Positioned(
+                left: 20,
+                right: 14,
+                top: top + 12,
+                child: Row(
+                  children: [
+                    Semantics(
+                      button: true,
+                      label: 'Your profile',
+                      onTap: onAvatarTap,
+                      excludeSemantics: true,
+                      child: GestureDetector(
+                        onTap: onAvatarTap,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.4),
+                          ),
+                          child: AppAvatar(imageUrl: avatarUrl, name: name, size: 44),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _greeting,
+                            style: AppTextStyles.labelLg.copyWith(
+                              color: Colors.white.withValues(alpha: 0.86),
+                              fontSize: 13,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.headlineMd.copyWith(color: Colors.white, height: 1.2),
+                          ),
+                        ],
+                      ),
+                    ),
+                    BrandBarButton(
+                      icon: Icons.chat_bubble_outline_rounded,
+                      tooltip: 'Messages',
+                      badgeCount: unreadMessages,
+                      onPressed: onMessagesTap,
+                    ),
+                    const SizedBox(width: 8),
+                    BrandBarButton(
+                      icon: Icons.notifications_none_rounded,
+                      tooltip: 'Notifications',
+                      badgeCount: unreadNotifications,
+                      onPressed: onNotificationsTap,
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ),
-          const SizedBox(width: AppDimensions.spaceSm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('$_greeting 👋', style: AppTextStyles.bodyMd.copyWith(color: tokens.textSecondary)),
-                const SizedBox(height: 2),
-                Text(
-                  firstName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.headlineMd.copyWith(color: tokens.textPrimary),
-                ),
-              ],
-            ),
-          ),
-          _HeaderIconButton(
-            icon: Icons.chat_bubble_outline_rounded,
-            tooltip: 'Messages',
-            count: unreadMessages,
-            onTap: onMessagesTap,
-          ),
-          const SizedBox(width: AppDimensions.spaceXs),
-          _HeaderIconButton(
-            icon: Icons.notifications_none_rounded,
-            tooltip: 'Notifications',
-            count: unreadNotifications,
-            onTap: onNotificationsTap,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Round, outlined icon button with an unread badge.
-class _HeaderIconButton extends StatelessWidget {
-  final IconData icon;
-  final String tooltip;
-  final int count;
-  final VoidCallback onTap;
-
-  const _HeaderIconButton({required this.icon, required this.tooltip, required this.count, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.appColors;
-    return Tooltip(
-      message: count > 0 ? '$tooltip ($count unread)' : tooltip,
-      child: Material(
-        color: tokens.surface,
-        shape: CircleBorder(side: BorderSide(color: tokens.border)),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                Icon(icon, size: 22, color: tokens.textPrimary),
-                if (count > 0) Positioned(right: 4, top: 4, child: AppBadge(count: count)),
-              ],
-            ),
+            ],
           ),
         ),
       ),
@@ -140,8 +134,8 @@ class _HeaderIconButton extends StatelessWidget {
   }
 }
 
-/// The four activity dashboards as one row of chips, so riders can see every
-/// option and switch with a single tap.
+/// The four activity dashboards as tabs in the card that tucks into the
+/// header, so riders see every option and switch with one tap.
 class DashboardCategoryChips extends StatelessWidget {
   final DashboardCategory selected;
   final ValueChanged<DashboardCategory> onChanged;
@@ -150,60 +144,91 @@ class DashboardCategoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 42,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppDimensions.spaceMd),
-        itemCount: DashboardCategory.values.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppDimensions.spaceXs),
-        itemBuilder: (context, index) {
-          final category = DashboardCategory.values[index];
-          return _CategoryChip(
-            category: category,
-            selected: category == selected,
-            onTap: () => onChanged(category),
-          );
-        },
+    final tokens = context.appColors;
+    return Container(
+      height: 66,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(color: Color(0x1C16232B), blurRadius: 20, offset: Offset(0, 8), spreadRadius: -4),
+        ],
+      ),
+      child: Row(
+        children: [
+          for (final category in DashboardCategory.values)
+            Expanded(
+              child: _CategoryTab(
+                category: category,
+                selected: category == selected,
+                onTap: () => onChanged(category),
+              ),
+            ),
+        ],
       ),
     );
   }
 }
 
-class _CategoryChip extends StatelessWidget {
+class _CategoryTab extends StatelessWidget {
   final DashboardCategory category;
   final bool selected;
   final VoidCallback onTap;
 
-  const _CategoryChip({required this.category, required this.selected, required this.onTap});
+  const _CategoryTab({required this.category, required this.selected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.appColors;
-    final foreground = selected ? Colors.white : tokens.textPrimary;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final active = isDark ? AppColors.primaryBright : AppColors.primaryDark;
+    final color = selected ? active : context.appColors.textMuted;
     return Semantics(
       selected: selected,
       button: true,
-      child: Material(
-        color: selected ? AppColors.primary : tokens.surface,
-        shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.primary : tokens.border)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+      label: '${category.label} dashboard',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(category.icon, size: 18, color: selected ? Colors.white : AppColors.primary),
-                const SizedBox(width: 6),
-                Text(
-                  category.label,
-                  style: AppTextStyles.labelLg.copyWith(color: foreground, fontWeight: FontWeight.w700),
+                Icon(category.icon, size: 22, color: color),
+                const SizedBox(height: 5),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 150),
+                  style: AppTextStyles.labelSm.copyWith(
+                    color: color,
+                    fontSize: 12.5,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                  child: Text(category.label, maxLines: 1),
                 ),
               ],
             ),
-          ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  width: selected ? 34 : 0,
+                  height: 3,
+                  decoration: const BoxDecoration(
+                    color: AppColors.accent,
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

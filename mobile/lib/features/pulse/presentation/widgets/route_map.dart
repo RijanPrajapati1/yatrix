@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_colors_ext.dart';
 import '../../domain/track_point.dart';
 
 /// A labelled marker drawn on top of the route (a journey stop, for example).
@@ -40,6 +41,10 @@ class RouteMap extends StatefulWidget {
   /// When null the map owns its own controller.
   final MapController? controller;
 
+  /// Space between the map edge and its own controls (the recenter button),
+  /// for maps partly covered by a panel.
+  final EdgeInsets controlsPadding;
+
   const RouteMap({
     super.key,
     required this.route,
@@ -48,6 +53,7 @@ class RouteMap extends StatefulWidget {
     this.pins = const [],
     this.controller,
     this.fallbackCenter = const LatLng(27.7154, 85.3123),
+    this.controlsPadding = const EdgeInsets.all(12),
   });
 
   @override
@@ -133,8 +139,8 @@ class _RouteMapState extends State<RouteMap> {
                   Polyline(
                     points: route.map(_ll).toList(),
                     strokeWidth: 5,
-                    color: AppColors.secondary,
-                    borderStrokeWidth: 1.5,
+                    color: AppColors.accent,
+                    borderStrokeWidth: 2.5,
                     borderColor: Colors.white,
                   ),
                 ],
@@ -173,7 +179,7 @@ class _RouteMapState extends State<RouteMap> {
                     point: _ll(widget.current!),
                     width: 26,
                     height: 26,
-                    child: const _Dot(color: Colors.blue),
+                    child: const _Dot(color: AppColors.mapUserDot),
                   )
                 else if (current != null && route.length > 1)
                   Marker(
@@ -188,10 +194,14 @@ class _RouteMapState extends State<RouteMap> {
         ),
         if (widget.follow && !_following)
           Positioned(
-            right: 12,
-            bottom: 12,
+            right: widget.controlsPadding.right,
+            bottom: widget.controlsPadding.bottom,
             child: FloatingActionButton.small(
               heroTag: 'recenter',
+              tooltip: 'Recenter',
+              backgroundColor: context.appColors.surface,
+              foregroundColor:
+                  Theme.of(context).brightness == Brightness.dark ? AppColors.primaryBright : AppColors.primary,
               onPressed: () {
                 setState(() => _following = true);
                 final c = widget.current;
