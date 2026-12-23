@@ -136,6 +136,9 @@ enum NotificationType {
   newRideRequest
   placeReview
   announcement
+  /// From the Yatrix team about moderation: content of yours was removed, or
+  /// something you reported was acted on.
+  moderation
 
   @@map("notification_type")
 }
@@ -269,6 +272,9 @@ model User {
   feedback            Feedback[]
   activities          Activity[]
   journeys            Journey[]
+  reportsMade         Report[]                  @relation("ReportReporter")
+  reportsAgainst      Report[]                  @relation("ReportAuthor")
+  reportsResolved     Report[]                  @relation("ReportResolver")
 
   @@index([role, name, id])
   @@index([disabledAt])
@@ -901,4 +907,65 @@ model JourneyStop {
 
   @@index([journeyId, recordedAt, id])
   @@map("journey_stops")
+}
+
+enum ReportTargetType {
+  post
+  comment
+  user
+  place
+  journey
+  groupMessage
+
+  @@map("report_target_type")
+}
+
+enum ReportReason {
+  spam
+  harassment
+  unsafe
+  inappropriate
+  other
+
+  @@map("report_reason")
+}
+
+enum ReportStatus {
+  open
+  resolved
+  dismissed
+
+  @@map("report_status")
+}
+
+/// A rider flagging a post, comment, profile, place, journey or group message
+/// for the superadmin team. One row per reporter and item; the dashboard groups
+/// them by item and resolves them together.
+model Report {
+  id           String           @id @default(uuid(7)) @db.Uuid
+  reporterId   String           @map("reporter_id") @db.Uuid
+  reporter     User             @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  targetType   ReportTargetType @map("target_type")
+  targetId     String           @map("target_id") @db.Uuid
+  /// Who wrote the item (the profile owner for a user report). Null once that account is gone.
+  authorId     String?          @map("author_id") @db.Uuid
+  author       User?            @relation("ReportAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  reason       ReportReason
+  note         String           @default("") @db.VarChar(500)
+  /// The item's text when it was reported, so it can be reviewed after it is edited or removed.
+  preview      String           @default("") @db.VarChar(500)
+  status       ReportStatus     @default(open)
+  /// What was done: removed, authorDisabled or dismissed.
+  outcome      String?          @db.VarChar(32)
+  resolvedById String?          @map("resolved_by_id") @db.Uuid
+  resolvedBy   User?            @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolvedAt   DateTime?        @map("resolved_at") @db.Timestamptz(3)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([targetType, targetId])
+  @@index([authorId])
+  @@map("reports")
 }

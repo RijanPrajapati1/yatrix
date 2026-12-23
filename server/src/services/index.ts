@@ -10,9 +10,11 @@ import { ConversationRepository } from '../repositories/conversation.repository.
 import { FeedbackRepository } from '../repositories/feedback.repository.js';
 import { GroupRepository } from '../repositories/group.repository.js';
 import { JourneyRepository } from '../repositories/journey.repository.js';
+import { ModerationRepository } from '../repositories/moderation.repository.js';
 import { NotificationRepository } from '../repositories/notification.repository.js';
 import { PlaceRepository } from '../repositories/place.repository.js';
 import { PostRepository } from '../repositories/post.repository.js';
+import { ReportRepository } from '../repositories/report.repository.js';
 import { RideRepository } from '../repositories/ride.repository.js';
 import { UploadRepository } from '../repositories/upload.repository.js';
 import { UserRepository } from '../repositories/user.repository.js';
@@ -26,9 +28,11 @@ import { FeedbackService } from './feedback.service.js';
 import { GroupService } from './group.service.js';
 import { HomeService } from './home.service.js';
 import { JourneyService } from './journey.service.js';
+import { ModerationService } from './moderation.service.js';
 import { NotificationService, type PushSender } from './notification.service.js';
 import { PlaceService } from './place.service.js';
 import { PostService } from './post.service.js';
+import { ReportService } from './report.service.js';
 import { RideService } from './ride.service.js';
 import { TokenService } from './token.service.js';
 import { UploadService } from './upload.service.js';
@@ -68,6 +72,8 @@ export function createServices(deps: ServiceDependencies) {
     feedback: new FeedbackRepository(prisma),
     activity: new ActivityRepository(prisma),
     journey: new JourneyRepository(prisma),
+    moderation: new ModerationRepository(prisma),
+    report: new ReportRepository(prisma),
   };
 
   const passwords = new PasswordHasher(config.auth.hash);
@@ -88,10 +94,8 @@ export function createServices(deps: ServiceDependencies) {
     realtime,
   );
   const group = new GroupService(uow, repositories.group, realtime);
-  const upload = new UploadService(
-    repositories.upload,
-    new LocalDiskStorage(config.uploads.dir, config.publicUrl),
-  );
+  const storage = new LocalDiskStorage(config.uploads.dir, config.publicUrl);
+  const upload = new UploadService(repositories.upload, storage);
   const feedback = new FeedbackService(uow, repositories.feedback);
   const activity = new ActivityService(uow, repositories.activity);
   const journey = new JourneyService(uow, repositories.journey);
@@ -105,6 +109,14 @@ export function createServices(deps: ServiceDependencies) {
     posts: post,
     places: place,
     groups: group,
+  });
+  const moderation = new ModerationService(uow, repositories.moderation, group, notification, storage);
+  const report = new ReportService(uow, repositories.report, {
+    admin,
+    posts: post,
+    places: place,
+    moderation,
+    notifications: notification,
   });
   const home = new HomeService(
     ride,
@@ -136,6 +148,8 @@ export function createServices(deps: ServiceDependencies) {
     admin,
     upload,
     place,
+    moderation,
+    report,
   };
 }
 

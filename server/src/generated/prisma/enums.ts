@@ -115,7 +115,8 @@ export const NotificationType = {
   like: 'like',
   newRideRequest: 'newRideRequest',
   placeReview: 'placeReview',
-  announcement: 'announcement'
+  announcement: 'announcement',
+  moderation: 'moderation'
 } as const
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
@@ -200,3 +201,35 @@ export const FeedbackStatus = {
 } as const
 
 export type FeedbackStatus = (typeof FeedbackStatus)[keyof typeof FeedbackStatus]
+
+
+export const ReportTargetType = {
+  post: 'post',
+  comment: 'comment',
+  user: 'user',
+  place: 'place',
+  journey: 'journey',
+  groupMessage: 'groupMessage'
+} as const
+
+export type ReportTargetType = (typeof ReportTargetType)[keyof typeof ReportTargetType]
+
+
+export const ReportReason = {
+  spam: 'spam',
+  harassment: 'harassment',
+  unsafe: 'unsafe',
+  inappropriate: 'inappropriate',
+  other: 'other'
+} as const
+
+export type ReportReason = (typeof ReportReason)[keyof typeof ReportReason]
+
+
+export const ReportStatus = {
+  open: 'open',
+  resolved: 'resolved',
+  dismissed: 'dismissed'
+} as const
+
+export type ReportStatus = (typeof ReportStatus)[keyof typeof ReportStatus]

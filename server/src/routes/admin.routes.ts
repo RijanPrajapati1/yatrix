@@ -1,6 +1,10 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { AdminController } from '../controllers/admin.controller.js';
+import { ModerationController } from '../controllers/moderation.controller.js';
+import { ReportController } from '../controllers/report.controller.js';
 import { adminSchemas as s } from '../schemas/admin.schema.js';
+import { moderationSchemas as ms } from '../schemas/moderation.schema.js';
+import { reportSchemas as rs } from '../schemas/report.schema.js';
 
 /** /api/v1/superadmin… (the web dashboard) — every route here requires the superadmin role. */
 const adminRoutes: FastifyPluginAsyncTypebox = async (app) => {
@@ -12,8 +16,10 @@ const adminRoutes: FastifyPluginAsyncTypebox = async (app) => {
     } as typeof route.config;
   });
 
-  const { admin, ride, post, group, place, feedback } = app.services;
+  const { admin, ride, post, group, place, feedback, moderation, report } = app.services;
   const c = new AdminController(admin, ride, post, group, place, feedback);
+  const m = new ModerationController(moderation);
+  const r = new ReportController(report);
 
   app.get('/stats', { schema: s.stats }, c.stats);
   app.get('/analytics', { schema: s.analytics }, c.analytics);
@@ -56,6 +62,28 @@ const adminRoutes: FastifyPluginAsyncTypebox = async (app) => {
   app.patch('/banners/:id', { schema: s.updateBanner }, c.updateBanner);
   app.delete('/banners/:id', { schema: s.deleteBanner }, c.deleteBanner);
   app.get('/audit-log', { schema: s.auditLog }, c.auditLog);
+
+  app.get('/journeys', { schema: ms.journeys }, m.journeys);
+  app.get('/journeys/:id', { schema: ms.journey }, m.journey);
+  app.delete('/journeys/:id', { schema: ms.removeJourney }, m.removeJourney);
+  app.delete('/journeys/:id/stops/:stopId', { schema: ms.removeJourneyStop }, m.removeJourneyStop);
+  app.get('/groups/:id', { schema: ms.group }, m.group);
+  app.get('/groups/:id/members', { schema: ms.groupMembers }, m.groupMembers);
+  app.get('/groups/:id/messages', { schema: ms.groupMessages }, m.groupMessages);
+  app.delete('/groups/:id/members/:userId', { schema: ms.removeGroupMember }, m.removeGroupMember);
+  app.delete('/groups/:id/messages/:messageId', { schema: ms.removeGroupMessage }, m.removeGroupMessage);
+  app.get('/uploads', { schema: ms.uploads }, m.uploads);
+  app.get('/uploads/summary', { schema: ms.uploadsSummary }, m.uploadsSummary);
+  app.delete('/uploads/:id', { schema: ms.removeUpload }, m.removeUpload);
+  app.get('/pulse', { schema: ms.pulse }, m.pulse);
+  app.get('/activities', { schema: ms.activities }, m.activities);
+  app.delete('/activities/:id', { schema: ms.removeActivity }, m.removeActivity);
+
+  app.get('/reports', { schema: rs.queue }, r.queue);
+  app.get('/reports/summary', { schema: rs.summary }, r.summary);
+  app.post('/reports/:targetType/:targetId/remove', { schema: rs.remove }, r.remove);
+  app.post('/reports/:targetType/:targetId/disable-author', { schema: rs.disableAuthor }, r.disableAuthor);
+  app.post('/reports/:targetType/:targetId/dismiss', { schema: rs.dismiss }, r.dismiss);
 };
 
 export default adminRoutes;

@@ -91,6 +91,8 @@ export const NOTIFICATION_TYPES = [
   'placeReview',
   /** Sent to every rider from the superadmin dashboard. */
   'announcement',
+  /** From the Yatrix team about moderation (new; older apps show it as `other`). */
+  'moderation',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -151,3 +153,13 @@ export const TOP_USER_METRICS = [
   'places',
 ] as const;
 export type TopUserMetric = (typeof TOP_USER_METRICS)[number];
+
+/** What a rider can report. To add one, see the `ReportTargetType` enum in schema.prisma. */
+export const REPORT_TARGET_TYPES = ['post', 'comment', 'user', 'place', 'journey', 'groupMessage'] as const;
+export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
+
+export const REPORT_REASONS = ['spam', 'harassment', 'unsafe', 'inappropriate', 'other'] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+export const REPORT_STATUSES = ['open', 'resolved', 'dismissed'] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];

@@ -82,7 +82,8 @@ export const ModelName = {
   ActivityPoint: 'ActivityPoint',
   Journey: 'Journey',
   JourneyPoint: 'JourneyPoint',
-  JourneyStop: 'JourneyStop'
+  JourneyStop: 'JourneyStop',
+  Report: 'Report'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -571,6 +572,26 @@ export const JourneyStopScalarFieldEnum = {
 } as const
 
 export type JourneyStopScalarFieldEnum = (typeof JourneyStopScalarFieldEnum)[keyof typeof JourneyStopScalarFieldEnum]
+
+
+export const ReportScalarFieldEnum = {
+  id: 'id',
+  reporterId: 'reporterId',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  authorId: 'authorId',
+  reason: 'reason',
+  note: 'note',
+  preview: 'preview',
+  status: 'status',
+  outcome: 'outcome',
+  resolvedById: 'resolvedById',
+  resolvedAt: 'resolvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReportScalarFieldEnum = (typeof ReportScalarFieldEnum)[keyof typeof ReportScalarFieldEnum]
 
 
 export const SortOrder = {
