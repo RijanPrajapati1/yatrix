@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bike, Hourglass, MapPin, MessageCircle, MessageSquareText, Newspaper, UsersRound } from 'lucide-react';
+import { Bike, Hourglass, MapPin, MessageCircle, MessageSquareText, Newspaper, Route, UsersRound } from 'lucide-react';
 import { PageHeader } from '@/shared/layout/page-header';
+import { Card } from '@/shared/ui/card';
 import { cn } from '@/shared/lib/cn';
 
 const TABS = [
@@ -14,6 +15,7 @@ const TABS = [
   { href: '/content/places', label: 'Places', icon: MapPin },
   { href: '/content/reviews', label: 'Reviews', icon: MessageSquareText },
   { href: '/content/groups', label: 'Groups', icon: UsersRound },
+  { href: '/content/journeys', label: 'Journeys', icon: Route },
 ];
 
 export function ContentTabs() {
@@ -50,5 +52,23 @@ export function ContentHeader() {
       title="Content"
       description="Everything riders have shared. Edit or remove anything that breaks the community guidelines."
     />
+  );
+}
+
+/**
+ * The content section's frame: header, then a card holding the tabs and the
+ * list. Detail pages (a single group) bring their own header instead.
+ */
+export function ContentFrame({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  if (/^\/content\/groups\/[^/]+/.test(pathname)) return children;
+  return (
+    <>
+      <ContentHeader />
+      <Card lift className="overflow-hidden">
+        <ContentTabs />
+        {children}
+      </Card>
+    </>
   );
 }

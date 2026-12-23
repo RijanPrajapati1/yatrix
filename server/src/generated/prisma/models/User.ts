@@ -350,6 +350,9 @@ export type UserWhereInput = {
   feedback?: Prisma.FeedbackListRelationFilter
   activities?: Prisma.ActivityListRelationFilter
   journeys?: Prisma.JourneyListRelationFilter
+  reportsMade?: Prisma.ReportListRelationFilter
+  reportsAgainst?: Prisma.ReportListRelationFilter
+  reportsResolved?: Prisma.ReportListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -401,6 +404,9 @@ export type UserOrderByWithRelationInput = {
   feedback?: Prisma.FeedbackOrderByRelationAggregateInput
   activities?: Prisma.ActivityOrderByRelationAggregateInput
   journeys?: Prisma.JourneyOrderByRelationAggregateInput
+  reportsMade?: Prisma.ReportOrderByRelationAggregateInput
+  reportsAgainst?: Prisma.ReportOrderByRelationAggregateInput
+  reportsResolved?: Prisma.ReportOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -455,6 +461,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   feedback?: Prisma.FeedbackListRelationFilter
   activities?: Prisma.ActivityListRelationFilter
   journeys?: Prisma.JourneyListRelationFilter
+  reportsMade?: Prisma.ReportListRelationFilter
+  reportsAgainst?: Prisma.ReportListRelationFilter
+  reportsResolved?: Prisma.ReportListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -556,6 +565,9 @@ export type UserCreateInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -607,6 +619,9 @@ export type UserUncheckedCreateInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUpdateInput = {
@@ -658,6 +673,9 @@ export type UserUpdateInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -709,6 +727,9 @@ export type UserUncheckedUpdateInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1336,6 +1357,52 @@ export type UserUpdateOneRequiredWithoutJourneysNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutJourneysInput, Prisma.UserUpdateWithoutJourneysInput>, Prisma.UserUncheckedUpdateWithoutJourneysInput>
 }
 
+export type UserCreateNestedOneWithoutReportsMadeInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsMadeInput, Prisma.UserUncheckedCreateWithoutReportsMadeInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsMadeInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutReportsAgainstInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsAgainstInput, Prisma.UserUncheckedCreateWithoutReportsAgainstInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsAgainstInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutReportsResolvedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsResolvedInput, Prisma.UserUncheckedCreateWithoutReportsResolvedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsResolvedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReportsMadeNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsMadeInput, Prisma.UserUncheckedCreateWithoutReportsMadeInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsMadeInput
+  upsert?: Prisma.UserUpsertWithoutReportsMadeInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportsMadeInput, Prisma.UserUpdateWithoutReportsMadeInput>, Prisma.UserUncheckedUpdateWithoutReportsMadeInput>
+}
+
+export type UserUpdateOneWithoutReportsAgainstNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsAgainstInput, Prisma.UserUncheckedCreateWithoutReportsAgainstInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsAgainstInput
+  upsert?: Prisma.UserUpsertWithoutReportsAgainstInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportsAgainstInput, Prisma.UserUpdateWithoutReportsAgainstInput>, Prisma.UserUncheckedUpdateWithoutReportsAgainstInput>
+}
+
+export type UserUpdateOneWithoutReportsResolvedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsResolvedInput, Prisma.UserUncheckedCreateWithoutReportsResolvedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsResolvedInput
+  upsert?: Prisma.UserUpsertWithoutReportsResolvedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportsResolvedInput, Prisma.UserUpdateWithoutReportsResolvedInput>, Prisma.UserUncheckedUpdateWithoutReportsResolvedInput>
+}
+
 export type UserCreateWithoutPreferencesInput = {
   id?: string
   email: string
@@ -1384,6 +1451,9 @@ export type UserCreateWithoutPreferencesInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutPreferencesInput = {
@@ -1434,6 +1504,9 @@ export type UserUncheckedCreateWithoutPreferencesInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutPreferencesInput = {
@@ -1500,6 +1573,9 @@ export type UserUpdateWithoutPreferencesInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPreferencesInput = {
@@ -1550,6 +1626,9 @@ export type UserUncheckedUpdateWithoutPreferencesInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -1600,6 +1679,9 @@ export type UserCreateWithoutSessionsInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1650,6 +1732,9 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1716,6 +1801,9 @@ export type UserUpdateWithoutSessionsInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1766,6 +1854,9 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -1816,6 +1907,9 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -1866,6 +1960,9 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -1932,6 +2029,9 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -1982,6 +2082,9 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutFollowingInput = {
@@ -2032,6 +2135,9 @@ export type UserCreateWithoutFollowingInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutFollowingInput = {
@@ -2082,6 +2188,9 @@ export type UserUncheckedCreateWithoutFollowingInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutFollowingInput = {
@@ -2137,6 +2246,9 @@ export type UserCreateWithoutFollowersInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutFollowersInput = {
@@ -2187,6 +2299,9 @@ export type UserUncheckedCreateWithoutFollowersInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutFollowersInput = {
@@ -2253,6 +2368,9 @@ export type UserUpdateWithoutFollowingInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFollowingInput = {
@@ -2303,6 +2421,9 @@ export type UserUncheckedUpdateWithoutFollowingInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUpsertWithoutFollowersInput = {
@@ -2364,6 +2485,9 @@ export type UserUpdateWithoutFollowersInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFollowersInput = {
@@ -2414,6 +2538,9 @@ export type UserUncheckedUpdateWithoutFollowersInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutDeviceTokensInput = {
@@ -2464,6 +2591,9 @@ export type UserCreateWithoutDeviceTokensInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutDeviceTokensInput = {
@@ -2514,6 +2644,9 @@ export type UserUncheckedCreateWithoutDeviceTokensInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutDeviceTokensInput = {
@@ -2580,6 +2713,9 @@ export type UserUpdateWithoutDeviceTokensInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeviceTokensInput = {
@@ -2630,6 +2766,9 @@ export type UserUncheckedUpdateWithoutDeviceTokensInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutOrganizedRidesInput = {
@@ -2680,6 +2819,9 @@ export type UserCreateWithoutOrganizedRidesInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutOrganizedRidesInput = {
@@ -2730,6 +2872,9 @@ export type UserUncheckedCreateWithoutOrganizedRidesInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutOrganizedRidesInput = {
@@ -2796,6 +2941,9 @@ export type UserUpdateWithoutOrganizedRidesInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizedRidesInput = {
@@ -2846,6 +2994,9 @@ export type UserUncheckedUpdateWithoutOrganizedRidesInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutRideRequestsInput = {
@@ -2896,6 +3047,9 @@ export type UserCreateWithoutRideRequestsInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutRideRequestsInput = {
@@ -2946,6 +3100,9 @@ export type UserUncheckedCreateWithoutRideRequestsInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutRideRequestsInput = {
@@ -3001,6 +3158,9 @@ export type UserCreateWithoutDecidedRideRequestsInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutDecidedRideRequestsInput = {
@@ -3051,6 +3211,9 @@ export type UserUncheckedCreateWithoutDecidedRideRequestsInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutDecidedRideRequestsInput = {
@@ -3117,6 +3280,9 @@ export type UserUpdateWithoutRideRequestsInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRideRequestsInput = {
@@ -3167,6 +3333,9 @@ export type UserUncheckedUpdateWithoutRideRequestsInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUpsertWithoutDecidedRideRequestsInput = {
@@ -3228,6 +3397,9 @@ export type UserUpdateWithoutDecidedRideRequestsInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDecidedRideRequestsInput = {
@@ -3278,6 +3450,9 @@ export type UserUncheckedUpdateWithoutDecidedRideRequestsInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutPostsInput = {
@@ -3328,6 +3503,9 @@ export type UserCreateWithoutPostsInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutPostsInput = {
@@ -3378,6 +3556,9 @@ export type UserUncheckedCreateWithoutPostsInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutPostsInput = {
@@ -3444,6 +3625,9 @@ export type UserUpdateWithoutPostsInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostsInput = {
@@ -3494,6 +3678,9 @@ export type UserUncheckedUpdateWithoutPostsInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutPostLikesInput = {
@@ -3544,6 +3731,9 @@ export type UserCreateWithoutPostLikesInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutPostLikesInput = {
@@ -3594,6 +3784,9 @@ export type UserUncheckedCreateWithoutPostLikesInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutPostLikesInput = {
@@ -3660,6 +3853,9 @@ export type UserUpdateWithoutPostLikesInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostLikesInput = {
@@ -3710,6 +3906,9 @@ export type UserUncheckedUpdateWithoutPostLikesInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutCommentsInput = {
@@ -3760,6 +3959,9 @@ export type UserCreateWithoutCommentsInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutCommentsInput = {
@@ -3810,6 +4012,9 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutCommentsInput = {
@@ -3876,6 +4081,9 @@ export type UserUpdateWithoutCommentsInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsInput = {
@@ -3926,6 +4134,9 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutCommentLikesInput = {
@@ -3976,6 +4187,9 @@ export type UserCreateWithoutCommentLikesInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutCommentLikesInput = {
@@ -4026,6 +4240,9 @@ export type UserUncheckedCreateWithoutCommentLikesInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutCommentLikesInput = {
@@ -4092,6 +4309,9 @@ export type UserUpdateWithoutCommentLikesInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentLikesInput = {
@@ -4142,6 +4362,9 @@ export type UserUncheckedUpdateWithoutCommentLikesInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutConversationsAsAInput = {
@@ -4192,6 +4415,9 @@ export type UserCreateWithoutConversationsAsAInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutConversationsAsAInput = {
@@ -4242,6 +4468,9 @@ export type UserUncheckedCreateWithoutConversationsAsAInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutConversationsAsAInput = {
@@ -4297,6 +4526,9 @@ export type UserCreateWithoutConversationsAsBInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutConversationsAsBInput = {
@@ -4347,6 +4579,9 @@ export type UserUncheckedCreateWithoutConversationsAsBInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutConversationsAsBInput = {
@@ -4413,6 +4648,9 @@ export type UserUpdateWithoutConversationsAsAInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsAsAInput = {
@@ -4463,6 +4701,9 @@ export type UserUncheckedUpdateWithoutConversationsAsAInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUpsertWithoutConversationsAsBInput = {
@@ -4524,6 +4765,9 @@ export type UserUpdateWithoutConversationsAsBInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsAsBInput = {
@@ -4574,6 +4818,9 @@ export type UserUncheckedUpdateWithoutConversationsAsBInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutConversationMembersInput = {
@@ -4624,6 +4871,9 @@ export type UserCreateWithoutConversationMembersInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutConversationMembersInput = {
@@ -4674,6 +4924,9 @@ export type UserUncheckedCreateWithoutConversationMembersInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutConversationMembersInput = {
@@ -4740,6 +4993,9 @@ export type UserUpdateWithoutConversationMembersInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationMembersInput = {
@@ -4790,6 +5046,9 @@ export type UserUncheckedUpdateWithoutConversationMembersInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutMessagesInput = {
@@ -4840,6 +5099,9 @@ export type UserCreateWithoutMessagesInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutMessagesInput = {
@@ -4890,6 +5152,9 @@ export type UserUncheckedCreateWithoutMessagesInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutMessagesInput = {
@@ -4956,6 +5221,9 @@ export type UserUpdateWithoutMessagesInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMessagesInput = {
@@ -5006,6 +5274,9 @@ export type UserUncheckedUpdateWithoutMessagesInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutOwnedGroupsInput = {
@@ -5056,6 +5327,9 @@ export type UserCreateWithoutOwnedGroupsInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutOwnedGroupsInput = {
@@ -5106,6 +5380,9 @@ export type UserUncheckedCreateWithoutOwnedGroupsInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutOwnedGroupsInput = {
@@ -5172,6 +5449,9 @@ export type UserUpdateWithoutOwnedGroupsInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedGroupsInput = {
@@ -5222,6 +5502,9 @@ export type UserUncheckedUpdateWithoutOwnedGroupsInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutGroupMembershipsInput = {
@@ -5272,6 +5555,9 @@ export type UserCreateWithoutGroupMembershipsInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutGroupMembershipsInput = {
@@ -5322,6 +5608,9 @@ export type UserUncheckedCreateWithoutGroupMembershipsInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutGroupMembershipsInput = {
@@ -5388,6 +5677,9 @@ export type UserUpdateWithoutGroupMembershipsInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGroupMembershipsInput = {
@@ -5438,6 +5730,9 @@ export type UserUncheckedUpdateWithoutGroupMembershipsInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutGroupMessagesInput = {
@@ -5488,6 +5783,9 @@ export type UserCreateWithoutGroupMessagesInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutGroupMessagesInput = {
@@ -5538,6 +5836,9 @@ export type UserUncheckedCreateWithoutGroupMessagesInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutGroupMessagesInput = {
@@ -5604,6 +5905,9 @@ export type UserUpdateWithoutGroupMessagesInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGroupMessagesInput = {
@@ -5654,6 +5958,9 @@ export type UserUncheckedUpdateWithoutGroupMessagesInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -5704,6 +6011,9 @@ export type UserCreateWithoutNotificationsInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -5754,6 +6064,9 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -5809,6 +6122,9 @@ export type UserCreateWithoutActedNotificationsInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutActedNotificationsInput = {
@@ -5859,6 +6175,9 @@ export type UserUncheckedCreateWithoutActedNotificationsInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutActedNotificationsInput = {
@@ -5925,6 +6244,9 @@ export type UserUpdateWithoutNotificationsInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -5975,6 +6297,9 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUpsertWithoutActedNotificationsInput = {
@@ -6036,6 +6361,9 @@ export type UserUpdateWithoutActedNotificationsInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActedNotificationsInput = {
@@ -6086,6 +6414,9 @@ export type UserUncheckedUpdateWithoutActedNotificationsInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutUploadsInput = {
@@ -6136,6 +6467,9 @@ export type UserCreateWithoutUploadsInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutUploadsInput = {
@@ -6186,6 +6520,9 @@ export type UserUncheckedCreateWithoutUploadsInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutUploadsInput = {
@@ -6252,6 +6589,9 @@ export type UserUpdateWithoutUploadsInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadsInput = {
@@ -6302,6 +6642,9 @@ export type UserUncheckedUpdateWithoutUploadsInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutAuditEntriesInput = {
@@ -6352,6 +6695,9 @@ export type UserCreateWithoutAuditEntriesInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditEntriesInput = {
@@ -6402,6 +6748,9 @@ export type UserUncheckedCreateWithoutAuditEntriesInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditEntriesInput = {
@@ -6468,6 +6817,9 @@ export type UserUpdateWithoutAuditEntriesInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditEntriesInput = {
@@ -6518,6 +6870,9 @@ export type UserUncheckedUpdateWithoutAuditEntriesInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutPlacesInput = {
@@ -6568,6 +6923,9 @@ export type UserCreateWithoutPlacesInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutPlacesInput = {
@@ -6618,6 +6976,9 @@ export type UserUncheckedCreateWithoutPlacesInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutPlacesInput = {
@@ -6684,6 +7045,9 @@ export type UserUpdateWithoutPlacesInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlacesInput = {
@@ -6734,6 +7098,9 @@ export type UserUncheckedUpdateWithoutPlacesInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutPlaceReviewsInput = {
@@ -6784,6 +7151,9 @@ export type UserCreateWithoutPlaceReviewsInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutPlaceReviewsInput = {
@@ -6834,6 +7204,9 @@ export type UserUncheckedCreateWithoutPlaceReviewsInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutPlaceReviewsInput = {
@@ -6900,6 +7273,9 @@ export type UserUpdateWithoutPlaceReviewsInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlaceReviewsInput = {
@@ -6950,6 +7326,9 @@ export type UserUncheckedUpdateWithoutPlaceReviewsInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutPlaceSavesInput = {
@@ -7000,6 +7379,9 @@ export type UserCreateWithoutPlaceSavesInput = {
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutPlaceSavesInput = {
@@ -7050,6 +7432,9 @@ export type UserUncheckedCreateWithoutPlaceSavesInput = {
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutPlaceSavesInput = {
@@ -7116,6 +7501,9 @@ export type UserUpdateWithoutPlaceSavesInput = {
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlaceSavesInput = {
@@ -7166,6 +7554,9 @@ export type UserUncheckedUpdateWithoutPlaceSavesInput = {
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutFeedbackInput = {
@@ -7216,6 +7607,9 @@ export type UserCreateWithoutFeedbackInput = {
   placeSaves?: Prisma.PlaceSaveCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutFeedbackInput = {
@@ -7266,6 +7660,9 @@ export type UserUncheckedCreateWithoutFeedbackInput = {
   placeSaves?: Prisma.PlaceSaveUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutFeedbackInput = {
@@ -7332,6 +7729,9 @@ export type UserUpdateWithoutFeedbackInput = {
   placeSaves?: Prisma.PlaceSaveUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFeedbackInput = {
@@ -7382,6 +7782,9 @@ export type UserUncheckedUpdateWithoutFeedbackInput = {
   placeSaves?: Prisma.PlaceSaveUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutActivitiesInput = {
@@ -7432,6 +7835,9 @@ export type UserCreateWithoutActivitiesInput = {
   placeSaves?: Prisma.PlaceSaveCreateNestedManyWithoutUserInput
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutActivitiesInput = {
@@ -7482,6 +7888,9 @@ export type UserUncheckedCreateWithoutActivitiesInput = {
   placeSaves?: Prisma.PlaceSaveUncheckedCreateNestedManyWithoutUserInput
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutActivitiesInput = {
@@ -7548,6 +7957,9 @@ export type UserUpdateWithoutActivitiesInput = {
   placeSaves?: Prisma.PlaceSaveUpdateManyWithoutUserNestedInput
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivitiesInput = {
@@ -7598,6 +8010,9 @@ export type UserUncheckedUpdateWithoutActivitiesInput = {
   placeSaves?: Prisma.PlaceSaveUncheckedUpdateManyWithoutUserNestedInput
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserCreateWithoutJourneysInput = {
@@ -7648,6 +8063,9 @@ export type UserCreateWithoutJourneysInput = {
   placeSaves?: Prisma.PlaceSaveCreateNestedManyWithoutUserInput
   feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserUncheckedCreateWithoutJourneysInput = {
@@ -7698,6 +8116,9 @@ export type UserUncheckedCreateWithoutJourneysInput = {
   placeSaves?: Prisma.PlaceSaveUncheckedCreateNestedManyWithoutUserInput
   feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
 }
 
 export type UserCreateOrConnectWithoutJourneysInput = {
@@ -7764,6 +8185,9 @@ export type UserUpdateWithoutJourneysInput = {
   placeSaves?: Prisma.PlaceSaveUpdateManyWithoutUserNestedInput
   feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutJourneysInput = {
@@ -7814,6 +8238,693 @@ export type UserUncheckedUpdateWithoutJourneysInput = {
   placeSaves?: Prisma.PlaceSaveUncheckedUpdateManyWithoutUserNestedInput
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
+}
+
+export type UserCreateWithoutReportsMadeInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  avatarUrl?: string
+  bio?: string
+  location?: string
+  experienceLevel?: $Enums.ExperienceLevel
+  preferredRideType?: $Enums.RideType
+  interests?: Prisma.UserCreateinterestsInput | string[]
+  role?: $Enums.UserRole
+  followersCount?: number
+  followingCount?: number
+  lastLoginAt?: Date | string | null
+  disabledAt?: Date | string | null
+  disabledReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  preferences?: Prisma.UserPreferencesCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+  following?: Prisma.FollowCreateNestedManyWithoutFollowerInput
+  organizedRides?: Prisma.RideCreateNestedManyWithoutOrganizerInput
+  rideRequests?: Prisma.RideRequestCreateNestedManyWithoutUserInput
+  decidedRideRequests?: Prisma.RideRequestCreateNestedManyWithoutDecidedByInput
+  posts?: Prisma.PostCreateNestedManyWithoutAuthorInput
+  postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutUserInput
+  conversationsAsA?: Prisma.ConversationCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationCreateNestedManyWithoutUserBInput
+  conversationMembers?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  ownedGroups?: Prisma.GroupCreateNestedManyWithoutOwnerInput
+  groupMemberships?: Prisma.GroupMemberCreateNestedManyWithoutUserInput
+  groupMessages?: Prisma.GroupMessageCreateNestedManyWithoutSenderInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  actedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  uploads?: Prisma.UploadCreateNestedManyWithoutOwnerInput
+  auditEntries?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  places?: Prisma.PlaceCreateNestedManyWithoutAuthorInput
+  placeReviews?: Prisma.PlaceReviewCreateNestedManyWithoutAuthorInput
+  placeSaves?: Prisma.PlaceSaveCreateNestedManyWithoutUserInput
+  feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
+}
+
+export type UserUncheckedCreateWithoutReportsMadeInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  avatarUrl?: string
+  bio?: string
+  location?: string
+  experienceLevel?: $Enums.ExperienceLevel
+  preferredRideType?: $Enums.RideType
+  interests?: Prisma.UserCreateinterestsInput | string[]
+  role?: $Enums.UserRole
+  followersCount?: number
+  followingCount?: number
+  lastLoginAt?: Date | string | null
+  disabledAt?: Date | string | null
+  disabledReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  preferences?: Prisma.UserPreferencesUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+  following?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
+  organizedRides?: Prisma.RideUncheckedCreateNestedManyWithoutOrganizerInput
+  rideRequests?: Prisma.RideRequestUncheckedCreateNestedManyWithoutUserInput
+  decidedRideRequests?: Prisma.RideRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutAuthorInput
+  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutUserInput
+  conversationsAsA?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserBInput
+  conversationMembers?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  ownedGroups?: Prisma.GroupUncheckedCreateNestedManyWithoutOwnerInput
+  groupMemberships?: Prisma.GroupMemberUncheckedCreateNestedManyWithoutUserInput
+  groupMessages?: Prisma.GroupMessageUncheckedCreateNestedManyWithoutSenderInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  actedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  uploads?: Prisma.UploadUncheckedCreateNestedManyWithoutOwnerInput
+  auditEntries?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  places?: Prisma.PlaceUncheckedCreateNestedManyWithoutAuthorInput
+  placeReviews?: Prisma.PlaceReviewUncheckedCreateNestedManyWithoutAuthorInput
+  placeSaves?: Prisma.PlaceSaveUncheckedCreateNestedManyWithoutUserInput
+  feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
+}
+
+export type UserCreateOrConnectWithoutReportsMadeInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsMadeInput, Prisma.UserUncheckedCreateWithoutReportsMadeInput>
+}
+
+export type UserCreateWithoutReportsAgainstInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  avatarUrl?: string
+  bio?: string
+  location?: string
+  experienceLevel?: $Enums.ExperienceLevel
+  preferredRideType?: $Enums.RideType
+  interests?: Prisma.UserCreateinterestsInput | string[]
+  role?: $Enums.UserRole
+  followersCount?: number
+  followingCount?: number
+  lastLoginAt?: Date | string | null
+  disabledAt?: Date | string | null
+  disabledReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  preferences?: Prisma.UserPreferencesCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+  following?: Prisma.FollowCreateNestedManyWithoutFollowerInput
+  organizedRides?: Prisma.RideCreateNestedManyWithoutOrganizerInput
+  rideRequests?: Prisma.RideRequestCreateNestedManyWithoutUserInput
+  decidedRideRequests?: Prisma.RideRequestCreateNestedManyWithoutDecidedByInput
+  posts?: Prisma.PostCreateNestedManyWithoutAuthorInput
+  postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutUserInput
+  conversationsAsA?: Prisma.ConversationCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationCreateNestedManyWithoutUserBInput
+  conversationMembers?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  ownedGroups?: Prisma.GroupCreateNestedManyWithoutOwnerInput
+  groupMemberships?: Prisma.GroupMemberCreateNestedManyWithoutUserInput
+  groupMessages?: Prisma.GroupMessageCreateNestedManyWithoutSenderInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  actedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  uploads?: Prisma.UploadCreateNestedManyWithoutOwnerInput
+  auditEntries?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  places?: Prisma.PlaceCreateNestedManyWithoutAuthorInput
+  placeReviews?: Prisma.PlaceReviewCreateNestedManyWithoutAuthorInput
+  placeSaves?: Prisma.PlaceSaveCreateNestedManyWithoutUserInput
+  feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsResolved?: Prisma.ReportCreateNestedManyWithoutResolvedByInput
+}
+
+export type UserUncheckedCreateWithoutReportsAgainstInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  avatarUrl?: string
+  bio?: string
+  location?: string
+  experienceLevel?: $Enums.ExperienceLevel
+  preferredRideType?: $Enums.RideType
+  interests?: Prisma.UserCreateinterestsInput | string[]
+  role?: $Enums.UserRole
+  followersCount?: number
+  followingCount?: number
+  lastLoginAt?: Date | string | null
+  disabledAt?: Date | string | null
+  disabledReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  preferences?: Prisma.UserPreferencesUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+  following?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
+  organizedRides?: Prisma.RideUncheckedCreateNestedManyWithoutOrganizerInput
+  rideRequests?: Prisma.RideRequestUncheckedCreateNestedManyWithoutUserInput
+  decidedRideRequests?: Prisma.RideRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutAuthorInput
+  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutUserInput
+  conversationsAsA?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserBInput
+  conversationMembers?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  ownedGroups?: Prisma.GroupUncheckedCreateNestedManyWithoutOwnerInput
+  groupMemberships?: Prisma.GroupMemberUncheckedCreateNestedManyWithoutUserInput
+  groupMessages?: Prisma.GroupMessageUncheckedCreateNestedManyWithoutSenderInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  actedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  uploads?: Prisma.UploadUncheckedCreateNestedManyWithoutOwnerInput
+  auditEntries?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  places?: Prisma.PlaceUncheckedCreateNestedManyWithoutAuthorInput
+  placeReviews?: Prisma.PlaceReviewUncheckedCreateNestedManyWithoutAuthorInput
+  placeSaves?: Prisma.PlaceSaveUncheckedCreateNestedManyWithoutUserInput
+  feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsResolved?: Prisma.ReportUncheckedCreateNestedManyWithoutResolvedByInput
+}
+
+export type UserCreateOrConnectWithoutReportsAgainstInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsAgainstInput, Prisma.UserUncheckedCreateWithoutReportsAgainstInput>
+}
+
+export type UserCreateWithoutReportsResolvedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  avatarUrl?: string
+  bio?: string
+  location?: string
+  experienceLevel?: $Enums.ExperienceLevel
+  preferredRideType?: $Enums.RideType
+  interests?: Prisma.UserCreateinterestsInput | string[]
+  role?: $Enums.UserRole
+  followersCount?: number
+  followingCount?: number
+  lastLoginAt?: Date | string | null
+  disabledAt?: Date | string | null
+  disabledReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  preferences?: Prisma.UserPreferencesCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+  following?: Prisma.FollowCreateNestedManyWithoutFollowerInput
+  organizedRides?: Prisma.RideCreateNestedManyWithoutOrganizerInput
+  rideRequests?: Prisma.RideRequestCreateNestedManyWithoutUserInput
+  decidedRideRequests?: Prisma.RideRequestCreateNestedManyWithoutDecidedByInput
+  posts?: Prisma.PostCreateNestedManyWithoutAuthorInput
+  postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutUserInput
+  conversationsAsA?: Prisma.ConversationCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationCreateNestedManyWithoutUserBInput
+  conversationMembers?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  ownedGroups?: Prisma.GroupCreateNestedManyWithoutOwnerInput
+  groupMemberships?: Prisma.GroupMemberCreateNestedManyWithoutUserInput
+  groupMessages?: Prisma.GroupMessageCreateNestedManyWithoutSenderInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  actedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  uploads?: Prisma.UploadCreateNestedManyWithoutOwnerInput
+  auditEntries?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  places?: Prisma.PlaceCreateNestedManyWithoutAuthorInput
+  placeReviews?: Prisma.PlaceReviewCreateNestedManyWithoutAuthorInput
+  placeSaves?: Prisma.PlaceSaveCreateNestedManyWithoutUserInput
+  feedback?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journeys?: Prisma.JourneyCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+}
+
+export type UserUncheckedCreateWithoutReportsResolvedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  avatarUrl?: string
+  bio?: string
+  location?: string
+  experienceLevel?: $Enums.ExperienceLevel
+  preferredRideType?: $Enums.RideType
+  interests?: Prisma.UserCreateinterestsInput | string[]
+  role?: $Enums.UserRole
+  followersCount?: number
+  followingCount?: number
+  lastLoginAt?: Date | string | null
+  disabledAt?: Date | string | null
+  disabledReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  preferences?: Prisma.UserPreferencesUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+  following?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
+  organizedRides?: Prisma.RideUncheckedCreateNestedManyWithoutOrganizerInput
+  rideRequests?: Prisma.RideRequestUncheckedCreateNestedManyWithoutUserInput
+  decidedRideRequests?: Prisma.RideRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutAuthorInput
+  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutUserInput
+  conversationsAsA?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserBInput
+  conversationMembers?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  ownedGroups?: Prisma.GroupUncheckedCreateNestedManyWithoutOwnerInput
+  groupMemberships?: Prisma.GroupMemberUncheckedCreateNestedManyWithoutUserInput
+  groupMessages?: Prisma.GroupMessageUncheckedCreateNestedManyWithoutSenderInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  actedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  uploads?: Prisma.UploadUncheckedCreateNestedManyWithoutOwnerInput
+  auditEntries?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  places?: Prisma.PlaceUncheckedCreateNestedManyWithoutAuthorInput
+  placeReviews?: Prisma.PlaceReviewUncheckedCreateNestedManyWithoutAuthorInput
+  placeSaves?: Prisma.PlaceSaveUncheckedCreateNestedManyWithoutUserInput
+  feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journeys?: Prisma.JourneyUncheckedCreateNestedManyWithoutUserInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+}
+
+export type UserCreateOrConnectWithoutReportsResolvedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsResolvedInput, Prisma.UserUncheckedCreateWithoutReportsResolvedInput>
+}
+
+export type UserUpsertWithoutReportsMadeInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportsMadeInput, Prisma.UserUncheckedUpdateWithoutReportsMadeInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsMadeInput, Prisma.UserUncheckedCreateWithoutReportsMadeInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportsMadeInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportsMadeInput, Prisma.UserUncheckedUpdateWithoutReportsMadeInput>
+}
+
+export type UserUpdateWithoutReportsMadeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  bio?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  experienceLevel?: Prisma.EnumExperienceLevelFieldUpdateOperationsInput | $Enums.ExperienceLevel
+  preferredRideType?: Prisma.EnumRideTypeFieldUpdateOperationsInput | $Enums.RideType
+  interests?: Prisma.UserUpdateinterestsInput | string[]
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  followersCount?: Prisma.IntFieldUpdateOperationsInput | number
+  followingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preferences?: Prisma.UserPreferencesUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+  followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
+  organizedRides?: Prisma.RideUpdateManyWithoutOrganizerNestedInput
+  rideRequests?: Prisma.RideRequestUpdateManyWithoutUserNestedInput
+  decidedRideRequests?: Prisma.RideRequestUpdateManyWithoutDecidedByNestedInput
+  posts?: Prisma.PostUpdateManyWithoutAuthorNestedInput
+  postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  commentLikes?: Prisma.CommentLikeUpdateManyWithoutUserNestedInput
+  conversationsAsA?: Prisma.ConversationUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUpdateManyWithoutUserBNestedInput
+  conversationMembers?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  ownedGroups?: Prisma.GroupUpdateManyWithoutOwnerNestedInput
+  groupMemberships?: Prisma.GroupMemberUpdateManyWithoutUserNestedInput
+  groupMessages?: Prisma.GroupMessageUpdateManyWithoutSenderNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  actedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  uploads?: Prisma.UploadUpdateManyWithoutOwnerNestedInput
+  auditEntries?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  places?: Prisma.PlaceUpdateManyWithoutAuthorNestedInput
+  placeReviews?: Prisma.PlaceReviewUpdateManyWithoutAuthorNestedInput
+  placeSaves?: Prisma.PlaceSaveUpdateManyWithoutUserNestedInput
+  feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportsMadeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  bio?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  experienceLevel?: Prisma.EnumExperienceLevelFieldUpdateOperationsInput | $Enums.ExperienceLevel
+  preferredRideType?: Prisma.EnumRideTypeFieldUpdateOperationsInput | $Enums.RideType
+  interests?: Prisma.UserUpdateinterestsInput | string[]
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  followersCount?: Prisma.IntFieldUpdateOperationsInput | number
+  followingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preferences?: Prisma.UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
+  organizedRides?: Prisma.RideUncheckedUpdateManyWithoutOrganizerNestedInput
+  rideRequests?: Prisma.RideRequestUncheckedUpdateManyWithoutUserNestedInput
+  decidedRideRequests?: Prisma.RideRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  posts?: Prisma.PostUncheckedUpdateManyWithoutAuthorNestedInput
+  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  conversationsAsA?: Prisma.ConversationUncheckedUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUncheckedUpdateManyWithoutUserBNestedInput
+  conversationMembers?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  ownedGroups?: Prisma.GroupUncheckedUpdateManyWithoutOwnerNestedInput
+  groupMemberships?: Prisma.GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+  groupMessages?: Prisma.GroupMessageUncheckedUpdateManyWithoutSenderNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  actedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  uploads?: Prisma.UploadUncheckedUpdateManyWithoutOwnerNestedInput
+  auditEntries?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  places?: Prisma.PlaceUncheckedUpdateManyWithoutAuthorNestedInput
+  placeReviews?: Prisma.PlaceReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  placeSaves?: Prisma.PlaceSaveUncheckedUpdateManyWithoutUserNestedInput
+  feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
+}
+
+export type UserUpsertWithoutReportsAgainstInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportsAgainstInput, Prisma.UserUncheckedUpdateWithoutReportsAgainstInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsAgainstInput, Prisma.UserUncheckedCreateWithoutReportsAgainstInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportsAgainstInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportsAgainstInput, Prisma.UserUncheckedUpdateWithoutReportsAgainstInput>
+}
+
+export type UserUpdateWithoutReportsAgainstInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  bio?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  experienceLevel?: Prisma.EnumExperienceLevelFieldUpdateOperationsInput | $Enums.ExperienceLevel
+  preferredRideType?: Prisma.EnumRideTypeFieldUpdateOperationsInput | $Enums.RideType
+  interests?: Prisma.UserUpdateinterestsInput | string[]
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  followersCount?: Prisma.IntFieldUpdateOperationsInput | number
+  followingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preferences?: Prisma.UserPreferencesUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+  followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
+  organizedRides?: Prisma.RideUpdateManyWithoutOrganizerNestedInput
+  rideRequests?: Prisma.RideRequestUpdateManyWithoutUserNestedInput
+  decidedRideRequests?: Prisma.RideRequestUpdateManyWithoutDecidedByNestedInput
+  posts?: Prisma.PostUpdateManyWithoutAuthorNestedInput
+  postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  commentLikes?: Prisma.CommentLikeUpdateManyWithoutUserNestedInput
+  conversationsAsA?: Prisma.ConversationUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUpdateManyWithoutUserBNestedInput
+  conversationMembers?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  ownedGroups?: Prisma.GroupUpdateManyWithoutOwnerNestedInput
+  groupMemberships?: Prisma.GroupMemberUpdateManyWithoutUserNestedInput
+  groupMessages?: Prisma.GroupMessageUpdateManyWithoutSenderNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  actedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  uploads?: Prisma.UploadUpdateManyWithoutOwnerNestedInput
+  auditEntries?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  places?: Prisma.PlaceUpdateManyWithoutAuthorNestedInput
+  placeReviews?: Prisma.PlaceReviewUpdateManyWithoutAuthorNestedInput
+  placeSaves?: Prisma.PlaceSaveUpdateManyWithoutUserNestedInput
+  feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsResolved?: Prisma.ReportUpdateManyWithoutResolvedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportsAgainstInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  bio?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  experienceLevel?: Prisma.EnumExperienceLevelFieldUpdateOperationsInput | $Enums.ExperienceLevel
+  preferredRideType?: Prisma.EnumRideTypeFieldUpdateOperationsInput | $Enums.RideType
+  interests?: Prisma.UserUpdateinterestsInput | string[]
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  followersCount?: Prisma.IntFieldUpdateOperationsInput | number
+  followingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preferences?: Prisma.UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
+  organizedRides?: Prisma.RideUncheckedUpdateManyWithoutOrganizerNestedInput
+  rideRequests?: Prisma.RideRequestUncheckedUpdateManyWithoutUserNestedInput
+  decidedRideRequests?: Prisma.RideRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  posts?: Prisma.PostUncheckedUpdateManyWithoutAuthorNestedInput
+  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  conversationsAsA?: Prisma.ConversationUncheckedUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUncheckedUpdateManyWithoutUserBNestedInput
+  conversationMembers?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  ownedGroups?: Prisma.GroupUncheckedUpdateManyWithoutOwnerNestedInput
+  groupMemberships?: Prisma.GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+  groupMessages?: Prisma.GroupMessageUncheckedUpdateManyWithoutSenderNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  actedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  uploads?: Prisma.UploadUncheckedUpdateManyWithoutOwnerNestedInput
+  auditEntries?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  places?: Prisma.PlaceUncheckedUpdateManyWithoutAuthorNestedInput
+  placeReviews?: Prisma.PlaceReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  placeSaves?: Prisma.PlaceSaveUncheckedUpdateManyWithoutUserNestedInput
+  feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsResolved?: Prisma.ReportUncheckedUpdateManyWithoutResolvedByNestedInput
+}
+
+export type UserUpsertWithoutReportsResolvedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportsResolvedInput, Prisma.UserUncheckedUpdateWithoutReportsResolvedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsResolvedInput, Prisma.UserUncheckedCreateWithoutReportsResolvedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportsResolvedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportsResolvedInput, Prisma.UserUncheckedUpdateWithoutReportsResolvedInput>
+}
+
+export type UserUpdateWithoutReportsResolvedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  bio?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  experienceLevel?: Prisma.EnumExperienceLevelFieldUpdateOperationsInput | $Enums.ExperienceLevel
+  preferredRideType?: Prisma.EnumRideTypeFieldUpdateOperationsInput | $Enums.RideType
+  interests?: Prisma.UserUpdateinterestsInput | string[]
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  followersCount?: Prisma.IntFieldUpdateOperationsInput | number
+  followingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preferences?: Prisma.UserPreferencesUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+  followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
+  organizedRides?: Prisma.RideUpdateManyWithoutOrganizerNestedInput
+  rideRequests?: Prisma.RideRequestUpdateManyWithoutUserNestedInput
+  decidedRideRequests?: Prisma.RideRequestUpdateManyWithoutDecidedByNestedInput
+  posts?: Prisma.PostUpdateManyWithoutAuthorNestedInput
+  postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  commentLikes?: Prisma.CommentLikeUpdateManyWithoutUserNestedInput
+  conversationsAsA?: Prisma.ConversationUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUpdateManyWithoutUserBNestedInput
+  conversationMembers?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  ownedGroups?: Prisma.GroupUpdateManyWithoutOwnerNestedInput
+  groupMemberships?: Prisma.GroupMemberUpdateManyWithoutUserNestedInput
+  groupMessages?: Prisma.GroupMessageUpdateManyWithoutSenderNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  actedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  uploads?: Prisma.UploadUpdateManyWithoutOwnerNestedInput
+  auditEntries?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  places?: Prisma.PlaceUpdateManyWithoutAuthorNestedInput
+  placeReviews?: Prisma.PlaceReviewUpdateManyWithoutAuthorNestedInput
+  placeSaves?: Prisma.PlaceSaveUpdateManyWithoutUserNestedInput
+  feedback?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journeys?: Prisma.JourneyUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportsResolvedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  bio?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  experienceLevel?: Prisma.EnumExperienceLevelFieldUpdateOperationsInput | $Enums.ExperienceLevel
+  preferredRideType?: Prisma.EnumRideTypeFieldUpdateOperationsInput | $Enums.RideType
+  interests?: Prisma.UserUpdateinterestsInput | string[]
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  followersCount?: Prisma.IntFieldUpdateOperationsInput | number
+  followingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preferences?: Prisma.UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
+  organizedRides?: Prisma.RideUncheckedUpdateManyWithoutOrganizerNestedInput
+  rideRequests?: Prisma.RideRequestUncheckedUpdateManyWithoutUserNestedInput
+  decidedRideRequests?: Prisma.RideRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  posts?: Prisma.PostUncheckedUpdateManyWithoutAuthorNestedInput
+  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  conversationsAsA?: Prisma.ConversationUncheckedUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUncheckedUpdateManyWithoutUserBNestedInput
+  conversationMembers?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  ownedGroups?: Prisma.GroupUncheckedUpdateManyWithoutOwnerNestedInput
+  groupMemberships?: Prisma.GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+  groupMessages?: Prisma.GroupMessageUncheckedUpdateManyWithoutSenderNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  actedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  uploads?: Prisma.UploadUncheckedUpdateManyWithoutOwnerNestedInput
+  auditEntries?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  places?: Prisma.PlaceUncheckedUpdateManyWithoutAuthorNestedInput
+  placeReviews?: Prisma.PlaceReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  placeSaves?: Prisma.PlaceSaveUncheckedUpdateManyWithoutUserNestedInput
+  feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journeys?: Prisma.JourneyUncheckedUpdateManyWithoutUserNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 
@@ -7851,6 +8962,9 @@ export type UserCountOutputType = {
   feedback: number
   activities: number
   journeys: number
+  reportsMade: number
+  reportsAgainst: number
+  reportsResolved: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -7883,6 +8997,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   feedback?: boolean | UserCountOutputTypeCountFeedbackArgs
   activities?: boolean | UserCountOutputTypeCountActivitiesArgs
   journeys?: boolean | UserCountOutputTypeCountJourneysArgs
+  reportsMade?: boolean | UserCountOutputTypeCountReportsMadeArgs
+  reportsAgainst?: boolean | UserCountOutputTypeCountReportsAgainstArgs
+  reportsResolved?: boolean | UserCountOutputTypeCountReportsResolvedArgs
 }
 
 /**
@@ -8098,6 +9215,27 @@ export type UserCountOutputTypeCountJourneysArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.JourneyWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReportsMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReportsAgainstArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReportsResolvedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -8148,6 +9286,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   feedback?: boolean | Prisma.User$feedbackArgs<ExtArgs>
   activities?: boolean | Prisma.User$activitiesArgs<ExtArgs>
   journeys?: boolean | Prisma.User$journeysArgs<ExtArgs>
+  reportsMade?: boolean | Prisma.User$reportsMadeArgs<ExtArgs>
+  reportsAgainst?: boolean | Prisma.User$reportsAgainstArgs<ExtArgs>
+  reportsResolved?: boolean | Prisma.User$reportsResolvedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -8246,6 +9387,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   feedback?: boolean | Prisma.User$feedbackArgs<ExtArgs>
   activities?: boolean | Prisma.User$activitiesArgs<ExtArgs>
   journeys?: boolean | Prisma.User$journeysArgs<ExtArgs>
+  reportsMade?: boolean | Prisma.User$reportsMadeArgs<ExtArgs>
+  reportsAgainst?: boolean | Prisma.User$reportsAgainstArgs<ExtArgs>
+  reportsResolved?: boolean | Prisma.User$reportsResolvedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -8284,6 +9428,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     feedback: Prisma.$FeedbackPayload<ExtArgs>[]
     activities: Prisma.$ActivityPayload<ExtArgs>[]
     journeys: Prisma.$JourneyPayload<ExtArgs>[]
+    reportsMade: Prisma.$ReportPayload<ExtArgs>[]
+    reportsAgainst: Prisma.$ReportPayload<ExtArgs>[]
+    reportsResolved: Prisma.$ReportPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -8737,6 +9884,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   feedback<T extends Prisma.User$feedbackArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$feedbackArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activities<T extends Prisma.User$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   journeys<T extends Prisma.User$journeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$journeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JourneyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportsMade<T extends Prisma.User$reportsMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportsMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportsAgainst<T extends Prisma.User$reportsAgainstArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportsAgainstArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportsResolved<T extends Prisma.User$reportsResolvedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportsResolvedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -9889,6 +11039,78 @@ export type User$journeysArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.JourneyScalarFieldEnum | Prisma.JourneyScalarFieldEnum[]
+}
+
+/**
+ * User.reportsMade
+ */
+export type User$reportsMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Report
+   */
+  select?: Prisma.ReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Report
+   */
+  omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
+  where?: Prisma.ReportWhereInput
+  orderBy?: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[]
+  cursor?: Prisma.ReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportScalarFieldEnum | Prisma.ReportScalarFieldEnum[]
+}
+
+/**
+ * User.reportsAgainst
+ */
+export type User$reportsAgainstArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Report
+   */
+  select?: Prisma.ReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Report
+   */
+  omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
+  where?: Prisma.ReportWhereInput
+  orderBy?: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[]
+  cursor?: Prisma.ReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportScalarFieldEnum | Prisma.ReportScalarFieldEnum[]
+}
+
+/**
+ * User.reportsResolved
+ */
+export type User$reportsResolvedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Report
+   */
+  select?: Prisma.ReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Report
+   */
+  omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
+  where?: Prisma.ReportWhereInput
+  orderBy?: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[]
+  cursor?: Prisma.ReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportScalarFieldEnum | Prisma.ReportScalarFieldEnum[]
 }
 
 /**

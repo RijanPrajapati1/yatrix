@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "e2e": "node scripts/e2e-flows.mjs",
     "screenshots": "node scripts/screenshots.mjs"
   },

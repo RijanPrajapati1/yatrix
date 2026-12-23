@@ -1,9 +1,10 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useCursorList } from '@/core/query/use-cursor-list';
 import { contentRepository, type ContentChanges } from '../data/content.repository';
+import type { JourneyVisibility } from '../domain/journey';
 import type { RideWhen } from '../domain/ride';
 import type { RideRequestStatus } from '../domain/ride-request';
 
@@ -13,6 +14,9 @@ export const contentKeys = {
   requests: (status: string) => ['content', 'requests', status] as const,
   places: ['content', 'places'] as const,
   groups: ['content', 'groups'] as const,
+  group: (id: string) => ['content', 'groups', id] as const,
+  journeys: (visibility: string) => ['content', 'journeys', visibility] as const,
+  journey: (id: string) => ['content', 'journey', id] as const,
   comments: (q: string, postId?: string) => ['content', 'comments', postId ?? 'all', q.trim()] as const,
   reviews: (q: string, placeId?: string) => ['content', 'reviews', placeId ?? 'all', q.trim()] as const,
 };
@@ -29,6 +33,30 @@ export const useComments = (q: string, postId?: string) =>
 export const useReviews = (q: string, placeId?: string) =>
   useCursorList(contentKeys.reviews(q, placeId), (cursor) => contentRepository.reviews({ q, placeId }, cursor));
 
+export const useGroup = (id: string) => useQuery({ queryKey: contentKeys.group(id), queryFn: () => contentRepository.group(id) });
+export const useGroupMembers = (id: string) =>
+  useCursorList([...contentKeys.group(id), 'members'], (cursor) => contentRepository.groupMembers(id, cursor));
+export const useGroupMessages = (id: string) =>
+  useCursorList([...contentKeys.group(id), 'messages'], (cursor) => contentRepository.groupMessages(id, cursor));
+export const useJourneys = (visibility: JourneyVisibility | 'all') =>
+  useCursorList(contentKeys.journeys(visibility), (cursor) => contentRepository.journeys(visibility, cursor));
+export const useJourney = (id: string | null) =>
+  useQuery({ queryKey: contentKeys.journey(id ?? ''), queryFn: () => contentRepository.journey(id!), enabled: !!id });
+
+/** Removals inside a group or journey: a member, a chat message or a stop. */
+export function useRemovePart<T>(run: (item: T) => Promise<void>, done: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSuccess: () => {
+      toast.success(done);
+      void qc.invalidateQueries({ queryKey: ['content'] });
+      void qc.invalidateQueries({ queryKey: ['reports'] });
+      void qc.invalidateQueries({ queryKey: ['audit-log'] });
+    },
+  });
+}
+
 const REMOVERS = {
   post: contentRepository.removePost,
   ride: contentRepository.removeRide,
@@ -36,6 +64,7 @@ const REMOVERS = {
   group: contentRepository.removeGroup,
   comment: contentRepository.removeComment,
   review: contentRepository.removeReview,
+  journey: contentRepository.removeJourney,
 } as const;
 
 export type ContentKind = keyof typeof REMOVERS;
@@ -47,6 +76,7 @@ const NOUN: Record<ContentKind, string> = {
   group: 'Group',
   comment: 'Comment',
   review: 'Review',
+  journey: 'Journey',
 };
 
 const EDITORS = {
@@ -98,6 +128,7 @@ export function useRemoveContent(kind: ContentKind) {
       void qc.invalidateQueries({ queryKey: ['overview'] });
       void qc.invalidateQueries({ queryKey: ['audit-log'] });
       void qc.invalidateQueries({ queryKey: ['top-users'] });
+      void qc.invalidateQueries({ queryKey: ['reports'] });
     },
   });
 }

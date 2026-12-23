@@ -66,3 +66,21 @@ export function formatDuration(minutes: number): string {
   }
   return m ? `${h}h ${m}m` : `${h}h`;
 }
+
+/** 2048 → "2 KB", 7.3e9 → "6.8 GB". */
+export function formatBytes(bytes: number): string {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let value = bytes;
+  let i = 0;
+  while (value >= 1024 && i < units.length - 1) {
+    value /= 1024;
+    i += 1;
+  }
+  return `${value >= 10 || i === 0 ? Math.round(value) : value.toFixed(1)} ${units[i]}`;
+}
+
+/** Seconds → "1h 26m", "12m", "45s". */
+export function formatSeconds(seconds: number): string {
+  if (seconds < 60) return `${Math.round(seconds)}s`;
+  return formatDuration(Math.round(seconds / 60));
+}
