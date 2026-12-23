@@ -11,9 +11,10 @@ import { EmptyState, ErrorState, LoadMore } from '@/shared/components/states';
 import { UserCell } from '@/shared/components/user-cell';
 import { formatDateTime, timeAgo } from '@/shared/lib/format';
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
+import { CardToolbar } from '@/shared/ui/card';
 import { useComments, useReviews } from '../application/use-content';
 import type { AdminComment, AdminReview } from '../domain/moderation';
-import { ListCard } from './list-card';
+import { ListBody } from './list-body';
 import { Thumb } from './thumb';
 import { useRemoveFlow } from './use-remove-flow';
 
@@ -125,10 +126,10 @@ export function CommentsScreen() {
   const remove = useRemoveComment();
   return (
     <>
-      <div className="mb-4 flex">
+      <CardToolbar>
         <SearchInput value={search} onChange={setSearch} placeholder="Search comment text" className="w-full sm:ml-auto sm:w-72" />
-      </div>
-      <ListCard
+      </CardToolbar>
+      <ListBody
         list={list}
         noun="comments"
         empty={{
@@ -138,7 +139,7 @@ export function CommentsScreen() {
         }}
       >
         <CommentRows items={list.items} showPost onRemove={remove.ask} />
-      </ListCard>
+      </ListBody>
       {remove.dialog}
     </>
   );
@@ -151,10 +152,10 @@ export function ReviewsScreen() {
   const remove = useRemoveReview();
   return (
     <>
-      <div className="mb-4 flex">
+      <CardToolbar>
         <SearchInput value={search} onChange={setSearch} placeholder="Search review text" className="w-full sm:ml-auto sm:w-72" />
-      </div>
-      <ListCard
+      </CardToolbar>
+      <ListBody
         list={list}
         noun="reviews"
         empty={{
@@ -164,7 +165,7 @@ export function ReviewsScreen() {
         }}
       >
         <ReviewRows items={list.items} showPlace onRemove={remove.ask} />
-      </ListCard>
+      </ListBody>
       {remove.dialog}
     </>
   );

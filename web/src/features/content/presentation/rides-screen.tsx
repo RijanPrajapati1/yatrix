@@ -12,10 +12,11 @@ import { UserCell } from '@/shared/components/user-cell';
 import { formatDateTime, formatDuration, humanize } from '@/shared/lib/format';
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
 import { cn } from '@/shared/lib/cn';
+import { CardToolbar } from '@/shared/ui/card';
 import { useRides } from '../application/use-content';
 import type { Ride, RideDifficulty, RideWhen } from '../domain/ride';
 import { EditContentDialog, type FieldSpec } from './edit-content-dialog';
-import { ListCard } from './list-card';
+import { ListBody } from './list-body';
 import { useRemoveFlow } from './use-remove-flow';
 
 const DIFFICULTY_TONE: Record<RideDifficulty, BadgeTone> = { easy: 'success', moderate: 'warning', hard: 'danger' };
@@ -51,7 +52,7 @@ export function RidesScreen() {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <CardToolbar>
         <Segmented
           ariaLabel="When"
           value={when}
@@ -63,8 +64,8 @@ export function RidesScreen() {
           ]}
         />
         <SearchInput value={search} onChange={setSearch} placeholder="Search title or meeting point" className="w-full sm:ml-auto sm:w-72" />
-      </div>
-      <ListCard
+      </CardToolbar>
+      <ListBody
         list={list}
         noun="rides"
         empty={{
@@ -135,7 +136,7 @@ export function RidesScreen() {
             })}
           </tbody>
         </Table>
-      </ListCard>
+      </ListBody>
       {remove.dialog}
       <EditContentDialog
         kind="ride"

@@ -1,6 +1,5 @@
 'use client';
 
-import { Card } from '@/shared/ui/card';
 import { TableSkeleton } from '@/shared/components/data-table';
 import { EmptyState, ErrorState, LoadMore } from '@/shared/components/states';
 
@@ -15,8 +14,11 @@ interface ListState {
   isLoadingMore: boolean;
 }
 
-/** Card wrapper that handles loading, error, empty and "load more" for a content list. */
-export function ListCard({
+/**
+ * The body of a content list inside the content card: loading, error, empty
+ * and "load more". Filters go in a CardToolbar above it.
+ */
+export function ListBody({
   list,
   empty,
   noun,
@@ -28,7 +30,7 @@ export function ListCard({
   children: React.ReactNode;
 }) {
   return (
-    <Card className="overflow-hidden">
+    <>
       {list.isLoading ? (
         <TableSkeleton rows={6} columns={5} />
       ) : list.isError ? (
@@ -41,6 +43,6 @@ export function ListCard({
           <LoadMore count={list.items.length} hasMore={list.hasMore} loading={list.isLoadingMore} onClick={list.loadMore} noun={noun} />
         </>
       )}
-    </Card>
+    </>
   );
 }

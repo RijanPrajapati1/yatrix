@@ -8,7 +8,7 @@ import { formatDateTime, formatNumber, timeAgo } from '@/shared/lib/format';
 import { usePosts } from '../application/use-content';
 import type { Post } from '../domain/post';
 import { EditContentDialog, type FieldSpec } from './edit-content-dialog';
-import { ListCard } from './list-card';
+import { ListBody } from './list-body';
 import { CommentsDialog } from './moderation-screens';
 import { Thumb } from './thumb';
 import { useRemoveFlow } from './use-remove-flow';
@@ -30,7 +30,7 @@ export function PostsScreen() {
 
   return (
     <>
-      <ListCard
+      <ListBody
         list={list}
         noun="posts"
         empty={{ icon: Newspaper, title: 'No posts yet', description: 'Posts riders share in the community feed will show up here.' }}
@@ -73,7 +73,7 @@ export function PostsScreen() {
             </li>
           ))}
         </ul>
-      </ListCard>
+      </ListBody>
       {remove.dialog}
       <EditContentDialog
         kind="post"

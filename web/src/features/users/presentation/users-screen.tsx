@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Ban, ShieldCheck, UserRound, UsersRound } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
-import { Card } from '@/shared/ui/card';
+import { Card, CardToolbar } from '@/shared/ui/card';
 import { PageHeader } from '@/shared/layout/page-header';
 import { TD, TH, THead, TR, Table, TableSkeleton } from '@/shared/components/data-table';
 import { RowActions } from '@/shared/components/row-actions';
@@ -48,32 +48,31 @@ export function UsersScreen() {
         title="Users"
         description="Everyone with a Yatrix account. Open anyone to edit their profile, reset their password, disable or remove them."
       />
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Segmented
-          ariaLabel="Role"
-          value={role}
-          onChange={setRole}
-          options={[
-            { value: 'user', label: 'Riders' },
-            { value: 'superadmin', label: 'Superadmins' },
-          ]}
-        />
-        {role === 'user' && (
+      <Card lift className="overflow-hidden">
+        <CardToolbar>
           <Segmented
-            ariaLabel="Status"
-            value={status}
-            onChange={setStatus}
+            ariaLabel="Role"
+            value={role}
+            onChange={setRole}
             options={[
-              { value: 'all', label: 'All' },
-              { value: 'active', label: 'Active' },
-              { value: 'disabled', label: 'Disabled' },
+              { value: 'user', label: 'Riders' },
+              { value: 'superadmin', label: 'Superadmins' },
             ]}
           />
-        )}
-        <SearchInput value={search} onChange={setSearch} placeholder="Search name or email" className="w-full sm:ml-auto sm:w-72" />
-      </div>
-
-      <Card className="overflow-hidden">
+          {role === 'user' && (
+            <Segmented
+              ariaLabel="Status"
+              value={status}
+              onChange={setStatus}
+              options={[
+                { value: 'all', label: 'All' },
+                { value: 'active', label: 'Active' },
+                { value: 'disabled', label: 'Disabled' },
+              ]}
+            />
+          )}
+          <SearchInput value={search} onChange={setSearch} placeholder="Search name or email" className="w-full sm:ml-auto sm:w-72" />
+        </CardToolbar>
         {list.isLoading ? (
           <TableSkeleton rows={8} columns={6} />
         ) : list.isError ? (

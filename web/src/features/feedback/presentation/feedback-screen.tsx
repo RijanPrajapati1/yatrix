@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronRight, Inbox, StickyNote } from 'lucide-react';
-import { Card } from '@/shared/ui/card';
+import { Card, CardToolbar } from '@/shared/ui/card';
 import { Select } from '@/shared/ui/input';
 import { PageHeader } from '@/shared/layout/page-header';
 import { Segmented } from '@/shared/components/segmented';
@@ -69,28 +69,28 @@ export function FeedbackScreen() {
   return (
     <>
       <PageHeader title="Feedback" description="Bug reports, ideas and praise sent from the Yatrix app." />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Segmented
-          ariaLabel="Status"
-          value={status}
-          onChange={setStatus}
-          options={FEEDBACK_STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s], count: counts.data?.[s] }))}
-        />
-        <Select
-          aria-label="Category"
-          className="w-44"
-          value={category}
-          onChange={(e) => setCategory(e.target.value as FeedbackCategory | 'all')}
-        >
-          <option value="all">All categories</option>
-          {FEEDBACK_CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {CATEGORY_LABELS[c]}
-            </option>
-          ))}
-        </Select>
-      </div>
-      <Card className="overflow-hidden">
+      <Card lift className="overflow-hidden">
+        <CardToolbar className="justify-between">
+          <Segmented
+            ariaLabel="Status"
+            value={status}
+            onChange={setStatus}
+            options={FEEDBACK_STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s], count: counts.data?.[s] }))}
+          />
+          <Select
+            aria-label="Category"
+            className="w-44"
+            value={category}
+            onChange={(e) => setCategory(e.target.value as FeedbackCategory | 'all')}
+          >
+            <option value="all">All categories</option>
+            {FEEDBACK_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {CATEGORY_LABELS[c]}
+              </option>
+            ))}
+          </Select>
+        </CardToolbar>
         {list.isLoading ? (
           <TableSkeleton rows={5} columns={2} />
         ) : list.isError ? (
