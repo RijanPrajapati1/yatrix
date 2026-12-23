@@ -53,11 +53,11 @@ function Nav({ sections, onNavigate }: { sections: NavSection[]; onNavigate?: ()
                 className={cn(
                   'group flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
                   active
-                    ? 'bg-primary-soft text-primary-ink'
+                    ? 'bg-brand text-white shadow-[0_8px_18px_-12px_rgb(11_111_102/0.9)]'
                     : 'text-muted hover:bg-surface-2 hover:text-foreground',
                 )}
               >
-                <Icon className={cn('size-[18px] shrink-0', active ? 'text-primary-ink' : 'text-subtle group-hover:text-foreground')} />
+                <Icon className={cn('size-[18px] shrink-0', active ? 'text-white' : 'text-subtle group-hover:text-foreground')} />
                 <span className="flex-1 truncate">{item.label}</span>
                 {item.badge}
               </Link>
@@ -71,7 +71,7 @@ function Nav({ sections, onNavigate }: { sections: NavSection[]; onNavigate?: ()
 
 function SidebarFooter() {
   return (
-    <div className="rounded-xl border border-border bg-surface-2/60 p-3 text-xs text-muted">
+    <div className="rounded-[14px] border border-border bg-surface-2/60 p-3 text-xs text-muted">
       <div className="font-medium text-foreground">Platform team only</div>
       Actions here are recorded in the audit log.
     </div>

@@ -25,7 +25,7 @@ export function KpiCard({
     neutral: 'bg-surface-3 text-muted',
   }[tone];
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 shadow-card">
+    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[13px] font-medium text-muted">{label}</span>
         <span className={cn('flex size-8 items-center justify-center rounded-lg', toneClass)}>

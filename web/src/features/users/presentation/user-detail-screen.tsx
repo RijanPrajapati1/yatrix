@@ -70,7 +70,7 @@ function Detail({ user, actions }: { user: UserDetail; actions: ReturnType<typeo
   return (
     <div className="flex flex-col gap-5">
       <Card className="overflow-hidden">
-        <div className="h-20 bg-gradient-to-r from-primary to-primary-hover" aria-hidden />
+        <div className="h-20 bg-brand" aria-hidden />
         <div className="flex flex-wrap items-start gap-4 px-5 pb-5 sm:items-end">
           <Avatar name={user.name} src={user.avatarUrl} size={88} className="-mt-11 ring-4 ring-surface" />
           <div className="min-w-0 flex-1 pt-3">

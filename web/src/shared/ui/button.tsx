@@ -8,7 +8,8 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-primary-strong text-white shadow-card hover:bg-primary-hover',
+        primary:
+          'bg-[image:var(--brand-button)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_6px_14px_-8px_rgb(11_111_102/0.8)] hover:brightness-106',
         secondary: 'border border-border bg-surface text-foreground shadow-card hover:bg-surface-2',
         ghost: 'text-muted hover:bg-surface-2 hover:text-foreground',
         danger: 'bg-danger text-white shadow-card hover:brightness-95',
@@ -37,7 +38,12 @@ export interface ButtonProps
 export function Button({ className, variant, size, asChild, loading, children, disabled, ...props }: ButtonProps) {
   const Comp = asChild ? Slot.Root : 'button';
   return (
-    <Comp className={cn(buttonVariants({ variant, size }), className)} disabled={disabled || loading} {...props}>
+    <Comp
+      className={cn(buttonVariants({ variant, size }), className)}
+      data-variant={variant ?? 'primary'}
+      disabled={disabled || loading}
+      {...props}
+    >
       {asChild ? (
         children
       ) : (
