@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import {
   Bike,
   CalendarClock,
@@ -11,6 +12,7 @@ import {
   UsersRound,
   UserRoundPlus,
 } from 'lucide-react';
+import { Button } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/layout/page-header';
 import { formatNumber } from '@/shared/lib/format';
 import { RecentFeedbackPreview } from '@/features/feedback';
@@ -32,6 +34,33 @@ const STATUS_COLORS: Record<string, string> = {
   resolved: 'var(--success)',
 };
 
+/** Quick links in the header to queues that are waiting on the team. */
+function NeedsAttention({ openFeedback, pendingRequests }: { openFeedback?: number; pendingRequests?: number }) {
+  const links = [
+    openFeedback ? { href: '/feedback', icon: MessageSquareText, label: `${formatNumber(openFeedback)} open feedback` } : null,
+    pendingRequests
+      ? {
+          href: '/content/requests',
+          icon: Hourglass,
+          label: `${formatNumber(pendingRequests)} pending request${pendingRequests === 1 ? '' : 's'}`,
+        }
+      : null,
+  ].filter((l) => l !== null);
+  if (links.length === 0) return null;
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-2">
+      <span className="mr-1 text-xs font-semibold text-white/80">Needs attention</span>
+      {links.map(({ href, icon: Icon, label }) => (
+        <Button key={href} asChild variant="secondary" size="sm">
+          <Link href={href}>
+            <Icon /> {label}
+          </Link>
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 export function OverviewScreen() {
   const [days, setDays] = useState<AnalyticsWindow>(30);
   const stats = useStats();
@@ -44,10 +73,9 @@ export function OverviewScreen() {
 
   return (
     <>
-      <PageHeader
-        title="Overview"
-        description="How the Yatrix community is doing right now."
-      />
+      <PageHeader title="Overview" description="How the Yatrix community is doing right now.">
+        <NeedsAttention openFeedback={openFeedback} pendingRequests={s?.pendingRequests} />
+      </PageHeader>
 
       <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
         <KpiCard

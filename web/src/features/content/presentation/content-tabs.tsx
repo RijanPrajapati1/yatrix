@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Bike, Hourglass, MapPin, MessageCircle, MessageSquareText, Newspaper, UsersRound } from 'lucide-react';
+import { PageHeader } from '@/shared/layout/page-header';
 import { cn } from '@/shared/lib/cn';
 
 const TABS = [
@@ -18,8 +19,8 @@ const TABS = [
 export function ContentTabs() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Content type" className="-mx-4 mb-5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <div className="flex min-w-max gap-1 border-b border-border">
+    <nav aria-label="Content type" className="overflow-x-auto border-b border-border px-3">
+      <div className="flex min-w-max gap-1">
         {TABS.map((t) => {
           const active = pathname === t.href || pathname.startsWith(`${t.href}/`);
           const Icon = t.icon;
@@ -45,11 +46,9 @@ export function ContentTabs() {
 
 export function ContentHeader() {
   return (
-    <div className="mb-4">
-      <h1 className="text-[26px] leading-tight font-extrabold tracking-tight">Content</h1>
-      <p className="mt-1 text-sm text-muted">
-        Everything riders have shared. Edit or remove anything that breaks the community guidelines.
-      </p>
-    </div>
+    <PageHeader
+      title="Content"
+      description="Everything riders have shared. Edit or remove anything that breaks the community guidelines."
+    />
   );
 }

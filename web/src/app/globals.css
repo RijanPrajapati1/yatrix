@@ -10,7 +10,7 @@
   --surface-3: #e7edef;
   --foreground: #16232b;
   --muted: #5f6e78;
-  --subtle: #8a979f;
+  --subtle: #76848c;
   --border: #e4e9eb;
   --border-strong: #d3dadd;
   /* Brand teal, matched to the app: bright for decoration, deep for text and buttons. */
@@ -38,7 +38,7 @@
 
   /* Chart chrome + categorical series (validated palette, light surface). */
   --chart-grid: #e8ecee;
-  --chart-axis: #8e9ba3;
+  --chart-axis: #6f7d85;
   --series-1: #0fa295;
   --series-2: #2a78d6;
   --series-3: #eb6834;
@@ -47,6 +47,11 @@
   --series-6: #e87ba4;
   --series-7: #008300;
   --series-8: #e34948;
+
+  /* Brand layer, shared with the mobile app: the teal header and primary buttons. */
+  --brand: linear-gradient(140deg, #14a496 0%, #0e9083 42%, #0b6f66 78%, #08524c 100%);
+  --brand-button: linear-gradient(180deg, #109384, #0b7a70);
+  --lift: 0 2px 4px rgb(16 35 43 / 0.05), 0 18px 36px -18px rgb(16 35 43 / 0.28);
 }
 
 .dark {
@@ -57,7 +62,7 @@
   --surface-3: #233036;
   --foreground: #f2f5f6;
   --muted: #9aa9b1;
-  --subtle: #74858d;
+  --subtle: #8496a0;
   --border: #2a363b;
   --border-strong: #354349;
   --primary: #1fb6a8;
@@ -83,7 +88,7 @@
   --shadow-lg: 0 12px 32px -12px rgb(0 0 0 / 0.6);
 
   --chart-grid: #243035;
-  --chart-axis: #74858d;
+  --chart-axis: #8496a0;
   --series-1: #17a497;
   --series-2: #3987e5;
   --series-3: #d95926;
@@ -92,6 +97,9 @@
   --series-6: #d55181;
   --series-7: #008300;
   --series-8: #e66767;
+
+  --brand: linear-gradient(140deg, #0f7c72 0%, #0b5f58 55%, #073f3a 100%);
+  --lift: 0 18px 36px -18px rgb(0 0 0 / 0.8);
 }
 
 @theme inline {
@@ -125,6 +133,7 @@
   --color-info-ink: var(--info-ink);
   --shadow-card: var(--shadow);
   --shadow-pop: var(--shadow-lg);
+  --shadow-lift: var(--lift);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
@@ -171,6 +180,48 @@
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
+}
+
+@utility bg-brand {
+  background: var(--brand);
+}
+
+/*
+ * The page header: a teal band with a mountain ridge, matching the app bar in
+ * the mobile app. The block after it tucks 40px into the band.
+ */
+@utility page-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='0,100 0,42 10,26 17,34 30,2 40,22 47,16 58,36 72,0 84,24 92,18 100,30 100,100' fill='%23fff' fill-opacity='.08'/%3E%3Cpolygon points='0,100 0,60 12,42 26,56 42,36 56,54 70,44 86,58 100,46 100,100' fill='%23fff' fill-opacity='.1'/%3E%3C/svg%3E")
+      bottom / 100% 70% no-repeat,
+    radial-gradient(circle at 88% -20%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 40%),
+    var(--brand);
+  box-shadow: 0 18px 34px -24px rgb(11 111 102 / 0.9);
+}
+
+/* Unlayered so they win over the utility classes on Button. */
+.page-hero + * {
+  position: relative;
+  z-index: 1;
+}
+/* Buttons and badges placed on the teal header. */
+.page-hero [data-variant='primary'] {
+  background: #fff;
+  color: var(--primary-ink);
+  box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.35);
+}
+.page-hero [data-variant='secondary'] {
+  border-color: rgb(255 255 255 / 0.28);
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  box-shadow: none;
+}
+.page-hero [data-variant='secondary']:hover {
+  background: rgb(255 255 255 / 0.24);
 }
 
 @utility tabular {

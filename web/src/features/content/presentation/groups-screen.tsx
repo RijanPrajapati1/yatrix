@@ -9,7 +9,7 @@ import { formatDate, formatNumber, timeAgo } from '@/shared/lib/format';
 import { useGroups } from '../application/use-content';
 import type { Group } from '../domain/group';
 import { EditContentDialog, type FieldSpec } from './edit-content-dialog';
-import { ListCard } from './list-card';
+import { ListBody } from './list-body';
 import { Thumb } from './thumb';
 import { useRemoveFlow } from './use-remove-flow';
 
@@ -28,7 +28,7 @@ export function GroupsScreen() {
 
   return (
     <>
-      <ListCard
+      <ListBody
         list={list}
         noun="groups"
         empty={{ icon: UsersRound, title: 'No groups yet', description: 'Groups riders create to plan rides together will appear here.' }}
@@ -77,7 +77,7 @@ export function GroupsScreen() {
             ))}
           </tbody>
         </Table>
-      </ListCard>
+      </ListBody>
       {remove.dialog}
       <EditContentDialog
         kind="group"

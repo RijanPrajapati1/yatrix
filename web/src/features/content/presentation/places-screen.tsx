@@ -11,7 +11,7 @@ import { formatDate, formatNumber, humanize } from '@/shared/lib/format';
 import { usePlaces } from '../application/use-content';
 import { PLACE_CATEGORIES, type Place } from '../domain/place';
 import { EditContentDialog, type FieldSpec } from './edit-content-dialog';
-import { ListCard } from './list-card';
+import { ListBody } from './list-body';
 import { ReviewsDialog } from './moderation-screens';
 import { Thumb } from './thumb';
 import { useRemoveFlow } from './use-remove-flow';
@@ -43,7 +43,7 @@ export function PlacesScreen() {
 
   return (
     <>
-      <ListCard
+      <ListBody
         list={list}
         noun="places"
         empty={{ icon: MapPin, title: 'No places shared yet', description: 'Viewpoints, trails and cafés riders share in Explore will appear here.' }}
@@ -112,7 +112,7 @@ export function PlacesScreen() {
             ))}
           </tbody>
         </Table>
-      </ListCard>
+      </ListBody>
       {remove.dialog}
       <EditContentDialog
         kind="place"

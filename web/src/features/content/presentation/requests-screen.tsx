@@ -10,9 +10,10 @@ import { TD, TH, THead, TR, Table } from '@/shared/components/data-table';
 import { Segmented } from '@/shared/components/segmented';
 import { UserCell } from '@/shared/components/user-cell';
 import { formatDate, formatDateTime, humanize, timeAgo } from '@/shared/lib/format';
+import { CardToolbar } from '@/shared/ui/card';
 import { useDecideRequest, useRideRequests } from '../application/use-content';
 import { REQUEST_STATUSES, type RideRequest, type RideRequestStatus } from '../domain/ride-request';
-import { ListCard } from './list-card';
+import { ListBody } from './list-body';
 
 const STATUS: Record<RideRequestStatus, { tone: BadgeTone; icon: React.ComponentType }> = {
   pending: { tone: 'warning', icon: Hourglass },
@@ -28,7 +29,7 @@ export function RequestsScreen() {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <CardToolbar className="justify-between">
         <Segmented
           ariaLabel="Status"
           value={status}
@@ -39,8 +40,8 @@ export function RequestsScreen() {
           ]}
         />
         <p className="text-xs text-muted">Organizers usually decide in the app; you can step in on any ride.</p>
-      </div>
-      <ListCard
+      </CardToolbar>
+      <ListBody
         list={list}
         noun="requests"
         empty={{
@@ -112,7 +113,7 @@ export function RequestsScreen() {
             })}
           </tbody>
         </Table>
-      </ListCard>
+      </ListBody>
       <DeclineDialog request={declining} onClose={() => setDeclining(null)} />
     </>
   );
